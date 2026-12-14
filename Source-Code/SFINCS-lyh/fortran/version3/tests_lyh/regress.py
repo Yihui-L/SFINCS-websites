@@ -34,7 +34,7 @@ def run(src):
     except Exception as e:
         print('FAIL',src.name,repr(e),flush=True)
         return False
-cases=[t.parent for t in sorted((base/'examples').glob('*/tests.py')) if t.parent.name.startswith(('tokamak','inductive','quick','monoenergetic_geometryScheme5_netCDF','transportMatrix_geometryScheme2','monoenergetic_geometryScheme1')) and not t.parent.name.endswith('11')]
+cases=[t.parent for t in sorted((base/'examples').glob('*/tests.py')) if t.parent.name.startswith(('geometryScheme4_', 'tokamak','inductive','quick','monoenergetic_geometryScheme5_netCDF','transportMatrix_geometryScheme2','monoenergetic_geometryScheme1')) and not t.parent.name.endswith('11')]
 if len(sys.argv)>3:cases=[base/'examples'/a for a in sys.argv[3:]]
 with ThreadPoolExecutor(3) as pool:status=list(pool.map(run,cases))
 print(sum(status),'/',len(status))

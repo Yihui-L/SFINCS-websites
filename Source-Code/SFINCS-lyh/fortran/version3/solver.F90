@@ -242,7 +242,7 @@ contains
 #if (PETSC_VERSION_MAJOR < 3 || (PETSC_VERSION_MAJOR==3 && PETSC_VERSION_MINOR < 5))
              ! The functions MatMumpsSetICNTL were introduced in PETSc 3.5.
              ! For earlier versions, we can achieve a similar result with the following hack:
-             if (RHSMode /= 3) call PetscOptionsInsertString("-mat_mumps_cntl_1 1e-6 -mat_mumps_icntl_4 2", ierr)
+             if (collisionOperator /= 1 .and. RHSMode /= 3) call PetscOptionsInsertString("-mat_mumps_cntl_1 1e-6 -mat_mumps_icntl_4 2", ierr)
 #endif
           case (2)
              call PCFactorSetMatSolverType(preconditionerContext, MATSOLVERSUPERLU_DIST, ierr)
@@ -372,9 +372,9 @@ contains
 
        !if (isAParallelDirectSolverInstalled .and. (whichParallelSolverToFactorPreconditioner==1)) then
        if (actualSolverType == MATSOLVERMUMPS) then
-          ! For monoenergetic systems retain MUMPS automatic pivoting.
+          ! Keep MUMPS automatic pivoting for pitch-angle scattering, including monoenergetic systems.
           ! A forced 1e-6 threshold can produce a tiny preconditioned residual
-          ! while giving inconsistent responses from the two RHS solves.
+          ! with order-one true residuals even for a single RHS.
           ! Users may still set -mat_mumps_cntl_1 explicitly.
 #if (PETSC_VERSION_MAJOR < 3 || (PETSC_VERSION_MAJOR==3 && PETSC_VERSION_MINOR < 5))
           ! Syntax for PETSc versions up through 3.4
@@ -392,7 +392,7 @@ contains
           ! All options set below can be over-ridden by command-line arguments, even though
           ! SNESSetFromOptions was called above rather than below.
 
-          if (RHSMode /= 3) then
+          if (collisionOperator /= 1 .and. RHSMode /= 3) then
              mumps_which_cntl = 1
              mumps_value = 1.e-6
              call MatMumpsSetCntl(factorMat,mumps_which_cntl,mumps_value,ierr)
