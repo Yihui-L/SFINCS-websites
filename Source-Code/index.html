@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用手册 · SFINCS 手册</title>
+<meta name="description" content="本手册针对 SFINCS Fortran v3。一次局部计算用一个平衡、一个磁面和一组局域剖面值。若要得到径向剖面，需要逐面重算，并为各磁面保留独立输入与输出。">
+<link rel="canonical" href="https://yihui-l.github.io/SFINCS-websites/Source-Code/">
+<link rel="stylesheet" href="../Source-Code/styles.css">
+<script defer src="../Source-Code/docs-ui.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<aside class="doc-sidebar" aria-label="手册目录">
+<div class="side-head">
+<a href="../" class="side-brand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><g transform="rotate(-30 24 24)"><ellipse cx="24" cy="24" rx="22" ry="13"/><ellipse cx="24" cy="24" rx="17" ry="9"/><ellipse cx="24" cy="24" rx="12" ry="5"/><path d="M5 17 Q18 12 25 24 T43 31" stroke="#74b9ea" stroke-width="2.5"/></g></svg><span>SFINCS<small>新经典输运手册</small></span></a>
+<form class="side-search" role="search" action="../Source-Code/search.html" method="get"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全部文档" required></form>
+</div>
+<nav class="side-toc" aria-label="全站目录"><section><h2><a href="../Source-Code/">使用手册</a></h2><ul>
+<li><a href="../Source-Code/physics.html">漂移动理学方程</a></li>
+<li><a href="../Source-Code/geometry.html">输入平衡与几何</a></li>
+<li><a href="../Source-Code/numerics.html">离散与并行求解</a></li>
+<li><a href="../Source-Code/ambipolar.html">双极电场与收敛</a></li>
+<li><a href="../Source-Code/io.html">IPO</a></li>
+<li><a href="../Source-Code/units.html">物理量与单位换算</a></li>
+<li><a href="../Source-Code/parameters.html">输入参数索引</a></li>
+<li><a href="../Source-Code/outputs.html">HDF5 输出索引</a></li>
+</ul></section>
+<section><h2><a href="../Source-Code/changes.html">SFINCS-lyh 改动记录</a></h2><ul>
+<li><a href="../Source-Code/changes.html#thermal">温度均衡碰撞项</a></li>
+<li><a href="../Source-Code/changes.html#root">求根与电场更新</a></li>
+<li><a href="../Source-Code/changes.html#status">求解状态与输出</a></li>
+<li><a href="../Source-Code/changes.html#validation">输入与数值检查</a></li>
+<li><a href="../Source-Code/changes.html#tests">验证范围</a></li>
+</ul></section>
+<section><h2><a href="../#cases">算例</a></h2><ul>
+<li><a href="../Ambipolar/">W7-X 双极电场</a></li>
+</ul></section>
+</nav>
+</aside>
+<div class="doc-body"><div class="doc-sheet">
+<nav class="crumbs" aria-label="当前位置"><a href="../">手册首页</a> <span>/</span> 使用手册</nav>
+<main id="main" class="document">
+<header class="cover"><h1>使用手册</h1><p>本手册针对 SFINCS Fortran v3。一次局部计算用一个平衡、一个磁面和一组局域剖面值。若要得到径向剖面，需要逐面重算，并为各磁面保留独立输入与输出。</p></header>
+<section class="topic" id="modes"><h2>先确定需要的物理量<a class="headerlink" href="#modes" aria-label="本节链接">¶</a></h2><div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">目标</th><th scope="col">设置</th><th scope="col">读取结果时的约束</th></tr></thead><tbody><tr><td>给定电场下的输运</td><td><code>RHSMode=1</code>，关闭自动求根</td><td>指定电场或电势梯度，读取相应的密度、流和通量矩。</td></tr><tr><td>双极电场</td><td><code>RHSMode=1</code>，开启 <code>ambipolarSolve</code></td><td>需给出能描述电荷输运的动力学物种。记录初猜、搜索区间和每次试算的求解状态。</td></tr><tr><td>输运矩阵</td><td><code>RHSMode=2</code></td><td>单动力学物种，依次求不同驱动的响应。各列代表不同右端项。</td></tr><tr><td>单能系数</td><td><code>RHSMode=3</code></td><td>用 <code>nuPrime</code> 与 <code>EStar</code> 指定碰撞率和电场，采用单速率点与俯仰角散射。不能直接当作热分布通量。</td></tr><tr><td>几何灵敏度</td><td><code>RHSMode=4</code> 或 <code>5</code></td><td>分别考察固定电场或双极约束下的导数。使用 Boozer 几何，核对伴随方程对碰撞算符、轨道和电场的限制。</td></tr></tbody></table></div></section>
+<section class="topic" id="steps"><h2>按计算顺序阅读<a class="headerlink" href="#steps" aria-label="本节链接">¶</a></h2><dl class="reading-list"><div><dt><a href="../Source-Code/physics.html">漂移动理学方程</a></dt><dd>分布函数如何响应梯度，碰撞与轨道模型如何改变输运。</dd></div><div><dt><a href="../Source-Code/geometry.html">输入平衡与几何</a></dt><dd>怎样在 VMEC 或 Boozer 平衡中指定磁面，怎样向程序传递梯度。</dd></div><div><dt><a href="../Source-Code/numerics.html">离散与并行求解</a></dt><dd>角向网格、速度空间基函数和并行稀疏矩阵的作用。</dd></div><div><dt><a href="../Source-Code/ambipolar.html">双极电场与收敛</a></dt><dd>如何选择电场根、判断求解成功并检查分辨率。</dd></div><div><dt><a href="../Source-Code/io.html">IPO</a></dt><dd>从运行目录的 input.namelist 到 sfincsOutput.h5 的文件流。</dd></div><div><dt><a href="../Source-Code/units.html">物理量与单位换算</a></dt><dd>把无量纲诊断量还原为物理量，并和外部输运程序比较。</dd></div></dl></section>
+<section class="topic" id="references"><h2>方程与算法出处<a class="headerlink" href="#references" aria-label="本节链接">¶</a></h2><ul>
+<li>Landreman 等在 <a href="https://arxiv.org/abs/1312.6058">Physics of Plasmas 21, 042503 (2014)</a> 中比较了轨道模型和碰撞算符，解释了径向电场与约束源项的关系。</li>
+<li>Mollén 等对 <a href="https://arxiv.org/abs/1504.04810">W7-X 的杂质输运与自举电流</a>给出多物种碰撞处理与算例。</li>
+<li>Paul 等在<a href="https://arxiv.org/abs/1904.06430">伴随新经典输运方法</a>中讨论了几何灵敏度和双极电场的牛顿迭代。</li>
+<li>版本细节可对照 <a href="SFINCS-lyh/doc/manual/version3/SFINCSUserManual.tex">Fortran v3 随附手册</a>。输入边界以当前实现中的 <code>readInput.F90</code> 和 <code>validateInput.F90</code> 为准。</li>
+</ul></section>
+
+<nav class="reading-order" aria-label="翻页"><a rel="prev" href="../">← 手册首页</a><a rel="next" href="../Source-Code/physics.html">漂移动理学方程 →</a></nav>
+</main>
+<footer class="doc-footer"><a href="../">SFINCS 新经典输运手册</a><span>Fortran v3 · <a href="../Source-Code/SFINCS-lyh/LICENSE">许可声明</a></span></footer>
+</div></div>
+</body></html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>站内搜索 · SFINCS 手册</title>
+<meta name="description" content="按空格分隔多个关键词，查找方程、运行步骤、参数、诊断量、修订或算例。">
+<link rel="canonical" href="https://yihui-l.github.io/SFINCS-websites/Source-Code/search.html">
+<link rel="stylesheet" href="../Source-Code/styles.css">
+<script defer src="../Source-Code/search-index.js"></script><script defer src="../Source-Code/docs-ui.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<aside class="doc-sidebar" aria-label="手册目录">
+<div class="side-head">
+<a href="../" class="side-brand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><g transform="rotate(-30 24 24)"><ellipse cx="24" cy="24" rx="22" ry="13"/><ellipse cx="24" cy="24" rx="17" ry="9"/><ellipse cx="24" cy="24" rx="12" ry="5"/><path d="M5 17 Q18 12 25 24 T43 31" stroke="#74b9ea" stroke-width="2.5"/></g></svg><span>SFINCS<small>新经典输运手册</small></span></a>
+<form class="side-search" role="search" action="../Source-Code/search.html" method="get"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全部文档" required></form>
+</div>
+<nav class="side-toc" aria-label="全站目录"><section><h2><a href="../Source-Code/">使用手册</a></h2><ul>
+<li><a href="../Source-Code/physics.html">漂移动理学方程</a></li>
+<li><a href="../Source-Code/geometry.html">输入平衡与几何</a></li>
+<li><a href="../Source-Code/numerics.html">离散与并行求解</a></li>
+<li><a href="../Source-Code/ambipolar.html">双极电场与收敛</a></li>
+<li><a href="../Source-Code/io.html">IPO</a></li>
+<li><a href="../Source-Code/units.html">物理量与单位换算</a></li>
+<li><a href="../Source-Code/parameters.html">输入参数索引</a></li>
+<li><a href="../Source-Code/outputs.html">HDF5 输出索引</a></li>
+</ul></section>
+<section><h2><a href="../Source-Code/changes.html">SFINCS-lyh 改动记录</a></h2><ul>
+<li><a href="../Source-Code/changes.html#thermal">温度均衡碰撞项</a></li>
+<li><a href="../Source-Code/changes.html#root">求根与电场更新</a></li>
+<li><a href="../Source-Code/changes.html#status">求解状态与输出</a></li>
+<li><a href="../Source-Code/changes.html#validation">输入与数值检查</a></li>
+<li><a href="../Source-Code/changes.html#tests">验证范围</a></li>
+</ul></section>
+<section><h2><a href="../#cases">算例</a></h2><ul>
+<li><a href="../Ambipolar/">W7-X 双极电场</a></li>
+</ul></section>
+</nav>
+</aside>
+<div class="doc-body"><div class="doc-sheet">
+<nav class="crumbs" aria-label="当前位置"><a href="../">手册首页</a> <span>/</span> 站内搜索</nav>
+<main id="main" class="document">
+<header class="cover"><h1>站内搜索</h1><p>按空格分隔多个关键词，查找方程、运行步骤、参数、诊断量、修订或算例。</p></header>
+<form class="toolbar" id="doc-search" role="search"><label for="doc-query">关键词</label><input type="search" id="doc-query" name="q" placeholder="例如 双极、Nxi、heatFlux"></form>
+<p id="doc-search-status" role="status" aria-live="polite"></p><ul class="search-items" id="doc-search-items"></ul>
+<noscript><p>使用搜索需要启用 JavaScript。也可通过左侧目录逐项阅读。</p></noscript>
+
+</main>
+<footer class="doc-footer"><a href="../">SFINCS 新经典输运手册</a><span>Fortran v3 · <a href="../Source-Code/SFINCS-lyh/LICENSE">许可声明</a></span></footer>
+</div></div>
+</body></html>

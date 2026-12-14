@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 478 300" width="956" height="600" role="img"><title>Radial electric field (kV/m)</title>
+<rect width="478" height="300" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#334353">
+<text x="19" y="26" font-weight="bold" font-size="17">Radial electric field (kV/m)</text>
+<path d="M68 238.00H445" stroke="#d8e2eb"/><text x="57" y="243.00" text-anchor="end">-5</text>
+<path d="M68 209.83H445" stroke="#d8e2eb"/><text x="57" y="214.83" text-anchor="end">0</text>
+<path d="M68 181.67H445" stroke="#d8e2eb"/><text x="57" y="186.67" text-anchor="end">5</text>
+<path d="M68 153.50H445" stroke="#d8e2eb"/><text x="57" y="158.50" text-anchor="end">10</text>
+<path d="M68 125.33H445" stroke="#d8e2eb"/><text x="57" y="130.33" text-anchor="end">15</text>
+<path d="M68 97.17H445" stroke="#d8e2eb"/><text x="57" y="102.17" text-anchor="end">20</text>
+<path d="M68 69.00H445" stroke="#d8e2eb"/><text x="57" y="74.00" text-anchor="end">25</text>
+<path d="M68 57V238H445" fill="none" stroke="#66798b" stroke-width="1.4"/>
+<path d="M80.00 238v6" stroke="#66798b"/><text x="80.00" y="263" text-anchor="middle">2</text>
+<path d="M138.67 238v6" stroke="#66798b"/><text x="138.67" y="263" text-anchor="middle">3</text>
+<path d="M197.33 238v6" stroke="#66798b"/><text x="197.33" y="263" text-anchor="middle">4</text>
+<path d="M256.00 238v6" stroke="#66798b"/><text x="256.00" y="263" text-anchor="middle">5</text>
+<path d="M314.67 238v6" stroke="#66798b"/><text x="314.67" y="263" text-anchor="middle">6</text>
+<path d="M432.00 238v6" stroke="#66798b"/><text x="432.00" y="263" text-anchor="middle">8</text>
+<text x="256" y="286" text-anchor="middle">N<tspan dy="4" font-size="13">x</tspan></text>
+<path d="M72 46h25" stroke="#145884" stroke-width="2.5"/><text x="105" y="51">Electric field</text>
+<polyline points="80.00,197.95 138.67,77.54 197.33,162.57 256.00,92.01 314.67,215.95 432.00,215.96" fill="none" stroke="#145884" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="80.00" cy="197.95" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="138.67" cy="77.54" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="197.33" cy="162.57" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="256.00" cy="92.01" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="314.67" cy="215.95" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="432.00" cy="215.96" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+</g></svg>

@@ -1,0 +1,2864 @@
+[
+  {
+    "group": "运行与状态",
+    "name": "RHSMode",
+    "type": "整数",
+    "shape": "标量",
+    "description": "1 求单个驱动响应，2 求单物种 3×3 输运矩阵，3 求单能 2×2 矩阵，4 和 5 分别计算固定电场与双极电场下的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 179
+  },
+  {
+    "group": "物种与梯度",
+    "name": "Nspecies",
+    "type": "整数",
+    "shape": "标量",
+    "description": "动理学物种数。与 Zs、nHats、THats 的排列顺序对应。",
+    "source": "writeHDF5Output.F90",
+    "line": 181
+  },
+  {
+    "group": "网格与数值",
+    "name": "Ntheta",
+    "type": "整数",
+    "shape": "标量",
+    "description": "一个极向周期内的角网格点数。",
+    "source": "writeHDF5Output.F90",
+    "line": 182
+  },
+  {
+    "group": "网格与数值",
+    "name": "Nzeta",
+    "type": "整数",
+    "shape": "标量",
+    "description": "一个场周期内的环向角网格点数。",
+    "source": "writeHDF5Output.F90",
+    "line": 183
+  },
+  {
+    "group": "网格与数值",
+    "name": "Nxi",
+    "type": "整数",
+    "shape": "标量",
+    "description": "分布函数的参考 Legendre 模数个数。选项 3 或最低截断要求可能使实际值更大，见 Nxi_for_x。",
+    "source": "writeHDF5Output.F90",
+    "line": 184
+  },
+  {
+    "group": "网格与数值",
+    "name": "NL",
+    "type": "整数",
+    "shape": "标量",
+    "description": "表示 Rosenbluth 势的 Legendre 模数个数。",
+    "source": "writeHDF5Output.F90",
+    "line": 186
+  },
+  {
+    "group": "网格与数值",
+    "name": "Nx",
+    "type": "整数",
+    "shape": "标量",
+    "description": "表示分布函数的速率网格点数。单能模式只用一个速率。",
+    "source": "writeHDF5Output.F90",
+    "line": 188
+  },
+  {
+    "group": "网格与数值",
+    "name": "NxPotentialsPerVth",
+    "type": "float64",
+    "shape": "标量",
+    "description": "独立 Rosenbluth 势网格每个热速度区间的点数。",
+    "source": "writeHDF5Output.F90",
+    "line": 189
+  },
+  {
+    "group": "网格与数值",
+    "name": "xMax",
+    "type": "float64",
+    "shape": "标量",
+    "description": "适用的有限速率域上限，速率按物种热速度归一化。",
+    "source": "writeHDF5Output.F90",
+    "line": 190
+  },
+  {
+    "group": "网格与数值",
+    "name": "solverTolerance",
+    "type": "float64",
+    "shape": "标量",
+    "description": "求解器容差。角度与速度离散误差需另做逐级加密检查。",
+    "source": "writeHDF5Output.F90",
+    "line": 191
+  },
+  {
+    "group": "网格与数值",
+    "name": "theta",
+    "type": "float64",
+    "shape": "Ntheta",
+    "description": "极向角网格，单位为弧度。",
+    "source": "writeHDF5Output.F90",
+    "line": 192
+  },
+  {
+    "group": "网格与数值",
+    "name": "zeta",
+    "type": "float64",
+    "shape": "Nzeta",
+    "description": "一个场周期内的环向角网格，单位为弧度。",
+    "source": "writeHDF5Output.F90",
+    "line": 194
+  },
+  {
+    "group": "网格与数值",
+    "name": "x",
+    "type": "float64",
+    "shape": "Nx",
+    "description": "按各物种热速度归一化的速率节点。",
+    "source": "writeHDF5Output.F90",
+    "line": 196
+  },
+  {
+    "group": "网格与数值",
+    "name": "Nxi_for_x",
+    "type": "整数",
+    "shape": "Nx",
+    "description": "各速率节点实际保留的 Legendre 模数个数。",
+    "source": "writeHDF5Output.F90",
+    "line": 198
+  },
+  {
+    "group": "几何与坐标",
+    "name": "geometryScheme",
+    "type": "整数",
+    "shape": "标量",
+    "description": "磁几何来源。1 用解析场，2 至 4 用内置构型，5 读取 VMEC wout，11 至 13 使用 Boozer 数据。",
+    "source": "writeHDF5Output.F90",
+    "line": 200
+  },
+  {
+    "group": "网格与数值",
+    "name": "thetaDerivativeScheme",
+    "type": "整数",
+    "shape": "标量",
+    "description": "极向导数。0 为谱配置，1 和 2 分别为三点与五点中心差分。",
+    "source": "writeHDF5Output.F90",
+    "line": 201
+  },
+  {
+    "group": "网格与数值",
+    "name": "zetaDerivativeScheme",
+    "type": "整数",
+    "shape": "标量",
+    "description": "环向导数。0 为谱配置，1 和 2 分别为三点与五点中心差分。",
+    "source": "writeHDF5Output.F90",
+    "line": 202
+  },
+  {
+    "group": "网格与数值",
+    "name": "ExBDerivativeSchemeTheta",
+    "type": "整数",
+    "shape": "标量",
+    "description": "E×B 漂移项的极向导数离散方案。",
+    "source": "writeHDF5Output.F90",
+    "line": 203
+  },
+  {
+    "group": "网格与数值",
+    "name": "ExBDerivativeSchemeZeta",
+    "type": "整数",
+    "shape": "标量",
+    "description": "E×B 漂移项的环向导数离散方案。",
+    "source": "writeHDF5Output.F90",
+    "line": 204
+  },
+  {
+    "group": "网格与数值",
+    "name": "magneticDriftDerivativeScheme",
+    "type": "整数",
+    "shape": "标量",
+    "description": "切向磁漂移的角向导数离散方案。",
+    "source": "writeHDF5Output.F90",
+    "line": 205
+  },
+  {
+    "group": "网格与数值",
+    "name": "xGridScheme",
+    "type": "整数",
+    "shape": "标量",
+    "description": "选择分布函数的速率节点和插值方案。",
+    "source": "writeHDF5Output.F90",
+    "line": 206
+  },
+  {
+    "group": "网格与数值",
+    "name": "xGrid_k",
+    "type": "float64",
+    "shape": "标量",
+    "description": "速率正交多项式权函数 xᵏ exp(−x²) 的指数 k。",
+    "source": "writeHDF5Output.F90",
+    "line": 207
+  },
+  {
+    "group": "网格与数值",
+    "name": "xPotentialsGridScheme",
+    "type": "整数",
+    "shape": "标量",
+    "description": "选择 Rosenbluth 势的速率离散方案。",
+    "source": "writeHDF5Output.F90",
+    "line": 208
+  },
+  {
+    "group": "网格与数值",
+    "name": "pointAtX0",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "速率网格是否包含原点。",
+    "source": "writeHDF5Output.F90",
+    "line": 209
+  },
+  {
+    "group": "网格与数值",
+    "name": "Nxi_for_x_option",
+    "type": "整数",
+    "shape": "标量",
+    "description": "选择不同速率节点保留的俯仰角模数，0 使用统一截断。",
+    "source": "writeHDF5Output.F90",
+    "line": 210
+  },
+  {
+    "group": "网格与数值",
+    "name": "preconditioner_species",
+    "type": "整数",
+    "shape": "标量",
+    "description": "预条件矩阵中不同物种之间的碰撞耦合近似。",
+    "source": "writeHDF5Output.F90",
+    "line": 211
+  },
+  {
+    "group": "网格与数值",
+    "name": "preconditioner_x",
+    "type": "整数",
+    "shape": "标量",
+    "description": "预条件矩阵在速率方向的简化方案。",
+    "source": "writeHDF5Output.F90",
+    "line": 212
+  },
+  {
+    "group": "网格与数值",
+    "name": "preconditioner_x_min_L",
+    "type": "整数",
+    "shape": "标量",
+    "description": "启用速率方向预条件近似的最低 Legendre 阶数。",
+    "source": "writeHDF5Output.F90",
+    "line": 213
+  },
+  {
+    "group": "网格与数值",
+    "name": "preconditioner_xi",
+    "type": "整数",
+    "shape": "标量",
+    "description": "预条件矩阵中不同俯仰角模之间的耦合近似。",
+    "source": "writeHDF5Output.F90",
+    "line": 214
+  },
+  {
+    "group": "网格与数值",
+    "name": "preconditioner_theta",
+    "type": "整数",
+    "shape": "标量",
+    "description": "预条件矩阵在极向角方向的简化方案。",
+    "source": "writeHDF5Output.F90",
+    "line": 215
+  },
+  {
+    "group": "网格与数值",
+    "name": "preconditioner_zeta",
+    "type": "整数",
+    "shape": "标量",
+    "description": "预条件矩阵在环向角方向的简化方案。",
+    "source": "writeHDF5Output.F90",
+    "line": 216
+  },
+  {
+    "group": "网格与数值",
+    "name": "preconditioner_magnetic_drifts_max_L",
+    "type": "整数",
+    "shape": "标量",
+    "description": "预条件矩阵保留磁漂移项的最高 Legendre 阶数。",
+    "source": "writeHDF5Output.F90",
+    "line": 217
+  },
+  {
+    "group": "网格与数值",
+    "name": "reusePreconditioner",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "牛顿迭代间复用预条件矩阵。",
+    "source": "writeHDF5Output.F90",
+    "line": 218
+  },
+  {
+    "group": "物理与驱动",
+    "name": "constraintScheme",
+    "type": "整数",
+    "shape": "标量",
+    "description": "消除动理学算子零空间的约束。−1 根据碰撞算子自动选择。",
+    "source": "writeHDF5Output.F90",
+    "line": 220
+  },
+  {
+    "group": "几何与坐标",
+    "name": "DHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "坐标逆雅可比 ∇ψ̂·(∇θ×∇ζ)，保留坐标取向。",
+    "source": "writeHDF5Output.F90",
+    "line": 222
+  },
+  {
+    "group": "几何与坐标",
+    "name": "BHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "归一化磁场强度 |B|/B̄。",
+    "source": "writeHDF5Output.F90",
+    "line": 224
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHatdpsiHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "场强对 ψ̂ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 226
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHatdtheta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "场强对 θ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 227
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHatdzeta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "场强对 ζ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 228
+  },
+  {
+    "group": "几何与坐标",
+    "name": "BDotCurlB",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场与其旋度的点积，以 B̄²/R̄ 归一化。",
+    "source": "writeHDF5Output.F90",
+    "line": 229
+  },
+  {
+    "group": "几何与坐标",
+    "name": "uHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "用于新经典环向黏滞诊断的几何辅助量。仅在 Boozer 几何中计算。",
+    "source": "writeHDF5Output.F90",
+    "line": 231
+  },
+  {
+    "group": "几何与坐标",
+    "name": "BHat_sub_psi",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的ψ̂方向协变分量。",
+    "source": "writeHDF5Output.F90",
+    "line": 234
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sub_psi_dtheta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的ψ̂方向协变分量对 θ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 236
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sub_psi_dzeta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的ψ̂方向协变分量对 ζ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 237
+  },
+  {
+    "group": "几何与坐标",
+    "name": "BHat_sub_theta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的θ方向协变分量。",
+    "source": "writeHDF5Output.F90",
+    "line": 239
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sub_theta_dpsiHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的θ方向协变分量对 ψ̂ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 241
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sub_theta_dzeta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的θ方向协变分量对 ζ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 242
+  },
+  {
+    "group": "几何与坐标",
+    "name": "BHat_sub_zeta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的ζ方向协变分量。",
+    "source": "writeHDF5Output.F90",
+    "line": 244
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sub_zeta_dpsiHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的ζ方向协变分量对 ψ̂ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 246
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sub_zeta_dtheta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的ζ方向协变分量对 θ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 247
+  },
+  {
+    "group": "几何与坐标",
+    "name": "BHat_sup_theta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的θ方向逆变分量。",
+    "source": "writeHDF5Output.F90",
+    "line": 249
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sup_theta_dpsiHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的θ方向逆变分量对 ψ̂ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 251
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sup_theta_dzeta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的θ方向逆变分量对 ζ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 252
+  },
+  {
+    "group": "几何与坐标",
+    "name": "BHat_sup_zeta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的ζ方向逆变分量。",
+    "source": "writeHDF5Output.F90",
+    "line": 254
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sup_zeta_dpsiHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的ζ方向逆变分量对 ψ̂ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 256
+  },
+  {
+    "group": "几何与坐标",
+    "name": "dBHat_sup_zeta_dtheta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "磁场的ζ方向逆变分量对 θ 的偏导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 257
+  },
+  {
+    "group": "几何与坐标",
+    "name": "gpsiHatpsiHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta",
+    "description": "归一化逆变度规分量 |∇ψ̂|²。须有 VMEC 或含相邻磁面信息的 Boozer 几何。",
+    "source": "writeHDF5Output.F90",
+    "line": 259
+  },
+  {
+    "group": "几何与坐标",
+    "name": "B0OverBBar",
+    "type": "float64",
+    "shape": "标量",
+    "description": "参考磁场 B₀ 与归一化磁场之比。",
+    "source": "writeHDF5Output.F90",
+    "line": 261
+  },
+  {
+    "group": "几何与坐标",
+    "name": "inputRadialCoordinate",
+    "type": "整数",
+    "shape": "标量",
+    "description": "选择目标磁面的坐标。0 用 ψ̂，1 用 ψN，2 用 r̂，3 用 rN。",
+    "source": "writeHDF5Output.F90",
+    "line": 263
+  },
+  {
+    "group": "几何与坐标",
+    "name": "inputRadialCoordinateForGradients",
+    "type": "整数",
+    "shape": "标量",
+    "description": "梯度坐标采用 0 至 3 的同一映射。取 4 时输入对 r̂ 的密度、温度导数和 Er。",
+    "source": "writeHDF5Output.F90",
+    "line": 264
+  },
+  {
+    "group": "几何与坐标",
+    "name": "psiHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "实际磁面的归一化环向磁通坐标 ψ̂。",
+    "source": "writeHDF5Output.F90",
+    "line": 266
+  },
+  {
+    "group": "几何与坐标",
+    "name": "psiN",
+    "type": "float64",
+    "shape": "标量",
+    "description": "实际磁面的磁通分数 ψN = ψ̂/ψ̂a。",
+    "source": "writeHDF5Output.F90",
+    "line": 267
+  },
+  {
+    "group": "几何与坐标",
+    "name": "rHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "实际归一化半径 r̂ = â·rN。",
+    "source": "writeHDF5Output.F90",
+    "line": 268
+  },
+  {
+    "group": "几何与坐标",
+    "name": "rN",
+    "type": "float64",
+    "shape": "标量",
+    "description": "实际相对半径 rN = √ψN。",
+    "source": "writeHDF5Output.F90",
+    "line": 269
+  },
+  {
+    "group": "几何与坐标",
+    "name": "aHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "有效小半径除以参考长度。VMEC 模式由平衡给出。",
+    "source": "writeHDF5Output.F90",
+    "line": 271
+  },
+  {
+    "group": "几何与坐标",
+    "name": "psiAHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "边界环向磁通除以 2π 后的归一化值，保留方向符号。",
+    "source": "writeHDF5Output.F90",
+    "line": 272
+  },
+  {
+    "group": "几何与坐标",
+    "name": "GHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "Boozer 坐标下磁场的归一化环向协变分量。",
+    "source": "writeHDF5Output.F90",
+    "line": 273
+  },
+  {
+    "group": "几何与坐标",
+    "name": "IHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "Boozer 坐标下磁场的归一化极向协变分量。",
+    "source": "writeHDF5Output.F90",
+    "line": 274
+  },
+  {
+    "group": "几何与坐标",
+    "name": "iota",
+    "type": "float64",
+    "shape": "标量",
+    "description": "旋转变换 ι，即安全因子 q 的倒数。",
+    "source": "writeHDF5Output.F90",
+    "line": 275
+  },
+  {
+    "group": "几何与坐标",
+    "name": "diotadpsiHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "旋转变换对 ψ̂ 的导数，仅部分几何与漂移模型使用。",
+    "source": "writeHDF5Output.F90",
+    "line": 276
+  },
+  {
+    "group": "几何与坐标",
+    "name": "coordinateSystem",
+    "type": "整数",
+    "shape": "标量",
+    "description": "磁面角坐标系。1 为 Boozer，2 为 VMEC。",
+    "source": "writeHDF5Output.F90",
+    "line": 277
+  },
+  {
+    "group": "物理与驱动",
+    "name": "magneticDriftScheme",
+    "type": "整数",
+    "shape": "标量",
+    "description": "选择切向磁漂移模型，0 时关闭该项。",
+    "source": "writeHDF5Output.F90",
+    "line": 278
+  },
+  {
+    "group": "几何与坐标",
+    "name": "force0RadialCurrentInEquilibrium",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "是否对背景平衡采用零径向电流条件。",
+    "source": "writeHDF5Output.F90",
+    "line": 279
+  },
+  {
+    "group": "几何与坐标",
+    "name": "epsilon_t",
+    "type": "float64",
+    "shape": "标量",
+    "description": "解析磁场模型中 cos θ 项的相对幅值。",
+    "source": "writeHDF5Output.F90",
+    "line": 285
+  },
+  {
+    "group": "几何与坐标",
+    "name": "epsilon_h",
+    "type": "float64",
+    "shape": "标量",
+    "description": "解析模型中螺旋余弦项的相对幅值。",
+    "source": "writeHDF5Output.F90",
+    "line": 286
+  },
+  {
+    "group": "几何与坐标",
+    "name": "epsilon_antisymm",
+    "type": "float64",
+    "shape": "标量",
+    "description": "解析模型中反对称正弦项的相对幅值。",
+    "source": "writeHDF5Output.F90",
+    "line": 287
+  },
+  {
+    "group": "几何与坐标",
+    "name": "helicity_n",
+    "type": "整数",
+    "shape": "标量",
+    "description": "螺旋余弦项的环向模数，非零时决定解析模型的场周期数。",
+    "source": "writeHDF5Output.F90",
+    "line": 288
+  },
+  {
+    "group": "几何与坐标",
+    "name": "helicity_l",
+    "type": "整数",
+    "shape": "标量",
+    "description": "螺旋余弦项的极向模数。",
+    "source": "writeHDF5Output.F90",
+    "line": 289
+  },
+  {
+    "group": "几何与坐标",
+    "name": "helicity_antisymm_n",
+    "type": "整数",
+    "shape": "标量",
+    "description": "反对称正弦项的环向模数。非零 helicity_n 应整除该值。",
+    "source": "writeHDF5Output.F90",
+    "line": 290
+  },
+  {
+    "group": "几何与坐标",
+    "name": "helicity_antisymm_l",
+    "type": "整数",
+    "shape": "标量",
+    "description": "反对称正弦项的极向模数。",
+    "source": "writeHDF5Output.F90",
+    "line": 291
+  },
+  {
+    "group": "几何与坐标",
+    "name": "rippleScale",
+    "type": "float64",
+    "shape": "标量",
+    "description": "非轴对称或偏离准对称的谐波缩放系数。1 保持原幅值。",
+    "source": "writeHDF5Output.F90",
+    "line": 294
+  },
+  {
+    "group": "几何与坐标",
+    "name": "NPeriods",
+    "type": "整数",
+    "shape": "标量",
+    "description": "整个环向包含的场周期数。读取 VMEC 时由 nfp 确定。",
+    "source": "writeHDF5Output.F90",
+    "line": 295
+  },
+  {
+    "group": "物理与驱动",
+    "name": "Delta",
+    "type": "float64",
+    "shape": "标量",
+    "description": "参考回旋半径与参考长度之比。参考热速度取 √(2T̄/m̄)。",
+    "source": "writeHDF5Output.F90",
+    "line": 296
+  },
+  {
+    "group": "物理与驱动",
+    "name": "alpha",
+    "type": "float64",
+    "shape": "标量",
+    "description": "电势能尺度与热能尺度之比 eΦ̄/T̄。",
+    "source": "writeHDF5Output.F90",
+    "line": 299
+  },
+  {
+    "group": "物理与驱动",
+    "name": "nu_n",
+    "type": "float64",
+    "shape": "标量",
+    "description": "归一化碰撞频率尺度，与选用的密度、温度和库仑对数一致。",
+    "source": "writeHDF5Output.F90",
+    "line": 300
+  },
+  {
+    "group": "物理与驱动",
+    "name": "EParallelHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "归一化感应平行电场驱动。非零时电流含感应贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 301
+  },
+  {
+    "group": "物理与驱动",
+    "name": "nuPrime",
+    "type": "float64",
+    "shape": "标量",
+    "description": "单能模式的无量纲碰撞率。",
+    "source": "writeHDF5Output.F90",
+    "line": 303
+  },
+  {
+    "group": "物理与驱动",
+    "name": "EStar",
+    "type": "float64",
+    "shape": "标量",
+    "description": "单能模式的无量纲径向电场参数。",
+    "source": "writeHDF5Output.F90",
+    "line": 304
+  },
+  {
+    "group": "物理与驱动",
+    "name": "collisionOperator",
+    "type": "整数",
+    "shape": "标量",
+    "description": "0 为完整线性化 Fokker–Planck 算子，1 仅保留俯仰角散射。",
+    "source": "writeHDF5Output.F90",
+    "line": 306
+  },
+  {
+    "group": "物种与梯度",
+    "name": "Zs",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种的带符号电荷数，电子为 −1。",
+    "source": "writeHDF5Output.F90",
+    "line": 307
+  },
+  {
+    "group": "物种与梯度",
+    "name": "mHats",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种的质量除以参考质量。",
+    "source": "writeHDF5Output.F90",
+    "line": 308
+  },
+  {
+    "group": "物种与梯度",
+    "name": "THats",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种的温度除以参考温度。",
+    "source": "writeHDF5Output.F90",
+    "line": 309
+  },
+  {
+    "group": "物种与梯度",
+    "name": "nHats",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种的归一化输入密度。存在 Φ₁ 时，该值是零阶 Boltzmann 因子的系数，与局域总密度的磁面平均须分开。",
+    "source": "writeHDF5Output.F90",
+    "line": 310
+  },
+  {
+    "group": "物种与梯度",
+    "name": "withAdiabatic",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "在准中性条件中加入绝热响应物种。",
+    "source": "writeHDF5Output.F90",
+    "line": 314
+  },
+  {
+    "group": "物种与梯度",
+    "name": "adiabaticZ",
+    "type": "float64",
+    "shape": "标量",
+    "description": "绝热物种的带符号电荷数。",
+    "source": "writeHDF5Output.F90",
+    "line": 316
+  },
+  {
+    "group": "物种与梯度",
+    "name": "adiabaticMHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "绝热物种的归一化质量。",
+    "source": "writeHDF5Output.F90",
+    "line": 317
+  },
+  {
+    "group": "物种与梯度",
+    "name": "adiabaticNHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "绝热物种的归一化磁面平均密度。",
+    "source": "writeHDF5Output.F90",
+    "line": 318
+  },
+  {
+    "group": "物种与梯度",
+    "name": "adiabaticTHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "绝热物种的归一化温度。",
+    "source": "writeHDF5Output.F90",
+    "line": 319
+  },
+  {
+    "group": "物种与梯度",
+    "name": "withNBIspec",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "在准中性条件中计入中性束注入快离子的贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 324
+  },
+  {
+    "group": "物种与梯度",
+    "name": "NBIspecZ",
+    "type": "float64",
+    "shape": "标量",
+    "description": "中性束注入产生的快离子的电荷数。",
+    "source": "writeHDF5Output.F90",
+    "line": 326
+  },
+  {
+    "group": "物种与梯度",
+    "name": "NBIspecNHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "快离子的归一化磁面平均密度。",
+    "source": "writeHDF5Output.F90",
+    "line": 327
+  },
+  {
+    "group": "物理与驱动",
+    "name": "quasineutralityOption",
+    "type": "整数",
+    "shape": "标量",
+    "description": "选择准中性方程。选项 2 采用 EUTERPE 形式并需要绝热物种。",
+    "source": "writeHDF5Output.F90",
+    "line": 333
+  },
+  {
+    "group": "物理与驱动",
+    "name": "readExternalPhi1",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "从文件读取 Φ₁，跳过自洽求解该电势的步骤。",
+    "source": "writeHDF5Output.F90",
+    "line": 334
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalParticleFluxNoPhi1_psiHat",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "取 Φ₁ = 0 时沿 ∇ψ̂ 投影的经典粒子通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 343
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalParticleFluxNoPhi1_psiN",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "取 Φ₁ = 0 时沿 ∇ψN 投影的经典粒子通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 344
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalParticleFluxNoPhi1_rHat",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "取 Φ₁ = 0 时沿 ∇r̂ 投影的经典粒子通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 345
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalParticleFluxNoPhi1_rN",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "取 Φ₁ = 0 时沿 ∇rN 投影的经典粒子通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 346
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalHeatFluxNoPhi1_psiHat",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "取 Φ₁ = 0 时沿 ∇ψ̂ 投影的经典能量通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 348
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalHeatFluxNoPhi1_psiN",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "取 Φ₁ = 0 时沿 ∇ψN 投影的经典能量通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 349
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalHeatFluxNoPhi1_rHat",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "取 Φ₁ = 0 时沿 ∇r̂ 投影的经典能量通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 350
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalHeatFluxNoPhi1_rN",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "取 Φ₁ = 0 时沿 ∇rN 投影的经典能量通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 351
+  },
+  {
+    "group": "物理与驱动",
+    "name": "dPhiHatdpsiHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "归一化磁面电势对 ψ̂ 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 354
+  },
+  {
+    "group": "物理与驱动",
+    "name": "dPhiHatdpsiN",
+    "type": "float64",
+    "shape": "标量",
+    "description": "归一化磁面电势对 ψN 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 355
+  },
+  {
+    "group": "物理与驱动",
+    "name": "dPhiHatdrHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "归一化磁面电势对 r̂ 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 356
+  },
+  {
+    "group": "物理与驱动",
+    "name": "dPhiHatdrN",
+    "type": "float64",
+    "shape": "标量",
+    "description": "归一化磁面电势对 rN 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 357
+  },
+  {
+    "group": "物理与驱动",
+    "name": "Er",
+    "type": "float64",
+    "shape": "标量",
+    "description": "归一化径向电场 −dΦ̂/dr̂。双极求解时与同次粒子通量配对检查。",
+    "source": "writeHDF5Output.F90",
+    "line": 358
+  },
+  {
+    "group": "物种与梯度",
+    "name": "dTHatdpsiHat",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种归一化温度对 ψ̂ 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 361
+  },
+  {
+    "group": "物种与梯度",
+    "name": "dTHatdpsiN",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种归一化温度对 ψN 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 362
+  },
+  {
+    "group": "物种与梯度",
+    "name": "dTHatdrHat",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种归一化温度对 r̂ 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 363
+  },
+  {
+    "group": "物种与梯度",
+    "name": "dTHatdrN",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种归一化温度对 rN 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 364
+  },
+  {
+    "group": "物种与梯度",
+    "name": "dnHatdpsiHat",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种归一化密度对 ψ̂ 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 366
+  },
+  {
+    "group": "物种与梯度",
+    "name": "dnHatdpsiN",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种归一化密度对 ψN 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 367
+  },
+  {
+    "group": "物种与梯度",
+    "name": "dnHatdrHat",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种归一化密度对 r̂ 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 368
+  },
+  {
+    "group": "物种与梯度",
+    "name": "dnHatdrN",
+    "type": "float64",
+    "shape": "Nspecies",
+    "description": "各动理学物种归一化密度对 rN 的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 369
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "adjointHeatFluxOption",
+    "type": "逻辑整数",
+    "shape": "Nspecies",
+    "description": "按物种选择能量通量灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 373
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "adjointParticleFluxOption",
+    "type": "逻辑整数",
+    "shape": "Nspecies",
+    "description": "按物种选择粒子通量灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 374
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "adjointParallelFlowOption",
+    "type": "逻辑整数",
+    "shape": "Nspecies",
+    "description": "按物种选择平行流灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 375
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "discreteAdjointOption",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "选择离散伴随或连续伴随形式。",
+    "source": "writeHDF5Output.F90",
+    "line": 376
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "adjointBootstrapOption",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "计算自举电流的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 377
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "adjointRadialCurrentOption",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "计算径向电流的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 378
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "adjointTotalHeatFluxOption",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "计算所有物种总能量通量的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 379
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "debugAdjoint",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "用有限差分对照伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 380
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "nMaxAdjoint",
+    "type": "整数",
+    "shape": "标量",
+    "description": "伴随计算采用的最高环向模数。",
+    "source": "writeHDF5Output.F90",
+    "line": 381
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "mMaxAdjoint",
+    "type": "整数",
+    "shape": "标量",
+    "description": "伴随计算采用的最高极向模数。",
+    "source": "writeHDF5Output.F90",
+    "line": 382
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "ns_sensitivity",
+    "type": "整数",
+    "shape": "NModesAdjoint",
+    "description": "灵敏度计算所选的环向模数。",
+    "source": "writeHDF5Output.F90",
+    "line": 383
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "ms_sensitivity",
+    "type": "整数",
+    "shape": "NModesAdjoint",
+    "description": "灵敏度计算所选的极向模数。",
+    "source": "writeHDF5Output.F90",
+    "line": 384
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "NModesAdjoint",
+    "type": "整数",
+    "shape": "标量",
+    "description": "伴随计算包含的谐波数。",
+    "source": "writeHDF5Output.F90",
+    "line": 385
+  },
+  {
+    "group": "物理与驱动",
+    "name": "includeTemperatureEquilibrationTerm",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "在驱动中计入不同温度 Maxwell 分布之间的碰撞热交换。",
+    "source": "writeHDF5Output.F90",
+    "line": 388
+  },
+  {
+    "group": "物理与驱动",
+    "name": "include_fDivVE_Term",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "上游已弃用，保留参数名以兼容历史输入。",
+    "source": "writeHDF5Output.F90",
+    "line": 391
+  },
+  {
+    "group": "物理与驱动",
+    "name": "includeXDotTerm",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "保留速率方向的平流项。",
+    "source": "writeHDF5Output.F90",
+    "line": 392
+  },
+  {
+    "group": "物理与驱动",
+    "name": "includeElectricFieldTermInXiDot",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "保留径向电场对俯仰角变化率的贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 393
+  },
+  {
+    "group": "物理与驱动",
+    "name": "useDKESExBDrift",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "使用 DKES 无压缩 E×B 漂移近似。",
+    "source": "writeHDF5Output.F90",
+    "line": 394
+  },
+  {
+    "group": "物理与驱动",
+    "name": "includePhi1",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "考虑面内静电势起伏 Φ₁。可联立求解准中性方程或读取外部场。",
+    "source": "writeHDF5Output.F90",
+    "line": 395
+  },
+  {
+    "group": "物理与驱动",
+    "name": "includePhi1InKineticEquation",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "在动理学方程中保留 Φ₁ 项，需要开启 includePhi1。",
+    "source": "writeHDF5Output.F90",
+    "line": 401
+  },
+  {
+    "group": "物理与驱动",
+    "name": "includePhi1InCollisionOperator",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "计入 Φ₁ 引起的密度变化对碰撞算子的影响。",
+    "source": "writeHDF5Output.F90",
+    "line": 403
+  },
+  {
+    "group": "运行与状态",
+    "name": "integerToRepresentTrue",
+    "type": "整数",
+    "shape": "标量",
+    "description": "表示真值的整数。读取逻辑量时显式比较。",
+    "source": "writeHDF5Output.F90",
+    "line": 406
+  },
+  {
+    "group": "运行与状态",
+    "name": "integerToRepresentFalse",
+    "type": "整数",
+    "shape": "标量",
+    "description": "表示假值的整数。该值可能非零。",
+    "source": "writeHDF5Output.F90",
+    "line": 408
+  },
+  {
+    "group": "几何与坐标",
+    "name": "VPrimeHat",
+    "type": "float64",
+    "shape": "标量",
+    "description": "角向求积权重除以 DHat 后求和，带有坐标方向符号。",
+    "source": "writeHDF5Output.F90",
+    "line": 410
+  },
+  {
+    "group": "几何与坐标",
+    "name": "FSABHat2",
+    "type": "float64",
+    "shape": "标量",
+    "description": "归一化磁场强度平方的磁面平均。",
+    "source": "writeHDF5Output.F90",
+    "line": 411
+  },
+  {
+    "group": "网格与数值",
+    "name": "useIterativeLinearSolver",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "开启时使用迭代线性求解，关闭时请求直接求解。",
+    "source": "writeHDF5Output.F90",
+    "line": 413
+  },
+  {
+    "group": "运行与状态",
+    "name": "NIterations",
+    "type": "整数",
+    "shape": "标量",
+    "description": "输出中已写入的诊断迭代数。与线性求解器迭代次数分开记录。",
+    "source": "writeHDF5Output.F90",
+    "line": 414
+  },
+  {
+    "group": "分布函数",
+    "name": "export_full_f",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "导出总分布函数 f。",
+    "source": "writeHDF5Output.F90",
+    "line": 416
+  },
+  {
+    "group": "分布函数",
+    "name": "export_delta_f",
+    "type": "逻辑整数",
+    "shape": "标量",
+    "description": "导出扣除最低阶 Maxwell 分布后的 δf。",
+    "source": "writeHDF5Output.F90",
+    "line": 417
+  },
+  {
+    "group": "分布函数",
+    "name": "export_f_theta_option",
+    "type": "整数",
+    "shape": "标量",
+    "description": "分布函数导出时选择极向角 θ网格的方式。",
+    "source": "writeHDF5Output.F90",
+    "line": 419
+  },
+  {
+    "group": "分布函数",
+    "name": "export_f_zeta_option",
+    "type": "整数",
+    "shape": "标量",
+    "description": "分布函数导出时选择环向角 ζ网格的方式。",
+    "source": "writeHDF5Output.F90",
+    "line": 421
+  },
+  {
+    "group": "分布函数",
+    "name": "export_f_xi_option",
+    "type": "整数",
+    "shape": "标量",
+    "description": "0 保留 Legendre 系数，1 将其重建到 export_f_xi 指定的俯仰角余弦节点。",
+    "source": "writeHDF5Output.F90",
+    "line": 423
+  },
+  {
+    "group": "分布函数",
+    "name": "export_f_x_option",
+    "type": "整数",
+    "shape": "标量",
+    "description": "分布函数导出时选择归一化速率 x网格的方式。",
+    "source": "writeHDF5Output.F90",
+    "line": 425
+  },
+  {
+    "group": "分布函数",
+    "name": "N_export_f_theta",
+    "type": "整数",
+    "shape": "标量",
+    "description": "导出分布函数时使用的极向角 θ网格长度。",
+    "source": "writeHDF5Output.F90",
+    "line": 428
+  },
+  {
+    "group": "分布函数",
+    "name": "N_export_f_zeta",
+    "type": "整数",
+    "shape": "标量",
+    "description": "导出分布函数时使用的环向角 ζ网格长度。",
+    "source": "writeHDF5Output.F90",
+    "line": 430
+  },
+  {
+    "group": "分布函数",
+    "name": "N_export_f_xi",
+    "type": "整数",
+    "shape": "标量",
+    "description": "导出分布函数时使用的俯仰角余弦 ξ网格长度。",
+    "source": "writeHDF5Output.F90",
+    "line": 433
+  },
+  {
+    "group": "分布函数",
+    "name": "N_export_f_x",
+    "type": "整数",
+    "shape": "标量",
+    "description": "导出分布函数时使用的归一化速率 x网格长度。",
+    "source": "writeHDF5Output.F90",
+    "line": 436
+  },
+  {
+    "group": "分布函数",
+    "name": "export_f_theta",
+    "type": "float64",
+    "shape": "N_export_f_theta",
+    "description": "分布函数导出的极向角 θ坐标。",
+    "source": "writeHDF5Output.F90",
+    "line": 439
+  },
+  {
+    "group": "分布函数",
+    "name": "export_f_zeta",
+    "type": "float64",
+    "shape": "N_export_f_zeta",
+    "description": "分布函数导出的环向角 ζ坐标。",
+    "source": "writeHDF5Output.F90",
+    "line": 441
+  },
+  {
+    "group": "分布函数",
+    "name": "export_f_xi",
+    "type": "float64",
+    "shape": "N_export_f_xi",
+    "description": "分布函数导出的俯仰角余弦 ξ坐标。",
+    "source": "writeHDF5Output.F90",
+    "line": 444
+  },
+  {
+    "group": "分布函数",
+    "name": "export_f_x",
+    "type": "float64",
+    "shape": "N_export_f_x",
+    "description": "分布函数导出的归一化速率 x坐标。",
+    "source": "writeHDF5Output.F90",
+    "line": 447
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "densityPerturbation",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "分布函数扰动贡献的局域密度矩。",
+    "source": "writeHDF5Output.F90",
+    "line": 546
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "totalDensity",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "含静电响应与动理学扰动的局域总密度。",
+    "source": "writeHDF5Output.F90",
+    "line": 550
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "flow",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "平行粒子流密度矩，除以密度后得到平行速度。",
+    "source": "writeHDF5Output.F90",
+    "line": 554
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "velocityUsingFSADensity",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "平行粒子流除以输入密度 nHats。",
+    "source": "writeHDF5Output.F90",
+    "line": 557
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "velocityUsingTotalDensity",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "平行粒子流除以局域总密度。",
+    "source": "writeHDF5Output.F90",
+    "line": 560
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "MachUsingFSAThermalSpeed",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "用输入密度 nHats 得到的平行速度与热速度之比。",
+    "source": "writeHDF5Output.F90",
+    "line": 563
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "pressurePerturbation",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "分布函数扰动贡献的局域压强矩。",
+    "source": "writeHDF5Output.F90",
+    "line": 566
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "pressureAnisotropy",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "由分布函数二阶 Legendre 模得到的压强各向异性诊断。",
+    "source": "writeHDF5Output.F90",
+    "line": 569
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "totalPressure",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "含静电响应与动理学扰动的局域总压强。",
+    "source": "writeHDF5Output.F90",
+    "line": 572
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFluxBeforeSurfaceIntegral_vm0",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的粒子通量被积量，取背景分布的磁漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 575
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFluxBeforeSurfaceIntegral_vm",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的粒子通量被积量，取总分布的磁漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 578
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFluxBeforeSurfaceIntegral_vE0",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的粒子通量被积量，取背景分布的 E×B 漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 581
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFluxBeforeSurfaceIntegral_vE",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的粒子通量被积量，取总分布的 E×B 漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 584
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFluxBeforeSurfaceIntegral_vm0",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的动量通量被积量，取背景分布的磁漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 587
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFluxBeforeSurfaceIntegral_vm",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的动量通量被积量，取总分布的磁漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 590
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFluxBeforeSurfaceIntegral_vE0",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的动量通量被积量，取背景分布的 E×B 漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 593
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFluxBeforeSurfaceIntegral_vE",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的动量通量被积量，取总分布的 E×B 漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 596
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFluxBeforeSurfaceIntegral_vm0",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的能量通量被积量，取背景分布的磁漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 599
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFluxBeforeSurfaceIntegral_vm",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的能量通量被积量，取总分布的磁漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 602
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFluxBeforeSurfaceIntegral_vE0",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的能量通量被积量，取背景分布的 E×B 漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 605
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFluxBeforeSurfaceIntegral_vE",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的能量通量被积量，取总分布的 E×B 漂移贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 608
+  },
+  {
+    "group": "新经典输运",
+    "name": "NTVBeforeSurfaceIntegral",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Nspecies × Niter",
+    "description": "磁面积分前的新经典环向黏滞被积量。仅在 Boozer 几何中计算。",
+    "source": "writeHDF5Output.F90",
+    "line": 611
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSADensityPerturbation",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "密度扰动的磁面平均。",
+    "source": "writeHDF5Output.F90",
+    "line": 614
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSABFlow",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "磁场强度与平行粒子流密度乘积的磁面平均。",
+    "source": "writeHDF5Output.F90",
+    "line": 617
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSABFlow_vs_x",
+    "type": "float64",
+    "shape": "Nx × Nspecies × Niter",
+    "description": "各速率节点对 FSABFlow 的加权贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 619
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSABVelocityUsingFSADensity",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "磁场加权平行流的磁面平均除以输入密度 nHats。",
+    "source": "writeHDF5Output.F90",
+    "line": 621
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSABVelocityUsingFSADensityOverB0",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "FSABVelocityUsingFSADensity 除以归一化参考场 B₀。",
+    "source": "writeHDF5Output.F90",
+    "line": 624
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSABVelocityUsingFSADensityOverRootFSAB2",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "FSABVelocityUsingFSADensity 除以磁场均方根。",
+    "source": "writeHDF5Output.F90",
+    "line": 627
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSAPressurePerturbation",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "压强扰动的磁面平均。",
+    "source": "writeHDF5Output.F90",
+    "line": 630
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vm0_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的粒子通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 633
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vm0_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的粒子通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 634
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vm0_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的粒子通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 635
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vm0_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的粒子通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 636
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vm_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的粒子通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 638
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vm_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的粒子通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 639
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vm_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的粒子通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 640
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vm_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的粒子通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 641
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vm_psiHat_vs_x",
+    "type": "float64",
+    "shape": "Nx × Nspecies × Niter",
+    "description": "各速率节点对沿 ∇ψ̂ 投影的粒子通量的加权贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 643
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vE0_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的粒子通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 646
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vE0_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的粒子通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 647
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vE0_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的粒子通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 648
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vE0_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的粒子通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 649
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vE_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的粒子通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 651
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vE_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的粒子通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 652
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vE_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的粒子通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 653
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vE_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的粒子通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 654
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vd1_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的粒子通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 656
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vd1_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的粒子通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 657
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vd1_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的粒子通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 658
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vd1_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的粒子通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 659
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vd_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的粒子通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 661
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vd_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的粒子通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 662
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vd_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的粒子通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 663
+  },
+  {
+    "group": "新经典输运",
+    "name": "particleFlux_vd_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的粒子通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 664
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalParticleFlux_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的经典粒子通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 666
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalParticleFlux_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的经典粒子通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 667
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalParticleFlux_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的经典粒子通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 668
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalParticleFlux_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的经典粒子通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 669
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalHeatFlux_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的经典能量通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 670
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalHeatFlux_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的经典能量通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 671
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalHeatFlux_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的经典能量通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 672
+  },
+  {
+    "group": "经典输运",
+    "name": "classicalHeatFlux_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的经典能量通量。依赖有效的 gpsiHatpsiHat。",
+    "source": "writeHDF5Output.F90",
+    "line": 673
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vm0_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的动量通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 675
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vm0_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的动量通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 676
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vm0_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的动量通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 677
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vm0_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的动量通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 678
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vm_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的动量通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 680
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vm_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的动量通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 681
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vm_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的动量通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 682
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vm_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的动量通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 683
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vE0_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的动量通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 686
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vE0_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的动量通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 687
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vE0_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的动量通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 688
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vE0_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的动量通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 689
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vE_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的动量通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 691
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vE_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的动量通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 692
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vE_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的动量通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 693
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vE_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的动量通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 694
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vd1_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的动量通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 696
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vd1_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的动量通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 697
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vd1_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的动量通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 698
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vd1_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的动量通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 699
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vd_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的动量通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 701
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vd_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的动量通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 702
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vd_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的动量通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 703
+  },
+  {
+    "group": "新经典输运",
+    "name": "momentumFlux_vd_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的动量通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 704
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vm0_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的能量通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 707
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vm0_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的能量通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 708
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vm0_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的能量通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 709
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vm0_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的能量通量，采用背景分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 710
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vm_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的能量通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 712
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vm_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的能量通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 713
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vm_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的能量通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 714
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vm_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的能量通量，采用总分布的磁漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 715
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vm_psiHat_vs_x",
+    "type": "float64",
+    "shape": "Nx × Nspecies × Niter",
+    "description": "各速率节点对沿 ∇ψ̂ 投影的能量通量的加权贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 717
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vE0_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的能量通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 720
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vE0_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的能量通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 721
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vE0_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的能量通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 722
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vE0_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的能量通量，采用背景分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 723
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vE_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的能量通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 725
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vE_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的能量通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 726
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vE_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的能量通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 727
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vE_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的能量通量，采用总分布的 E×B 漂移。",
+    "source": "writeHDF5Output.F90",
+    "line": 728
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vd1_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的能量通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 730
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vd1_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的能量通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 731
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vd1_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的能量通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 732
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vd1_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的能量通量，采用vm 和 vE0 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 733
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vd_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的能量通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 735
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vd_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的能量通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 736
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vd_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的能量通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 737
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_vd_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的能量通量，采用vm 和 vE 之和。",
+    "source": "writeHDF5Output.F90",
+    "line": 738
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_withoutPhi1_psiHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψ̂ 投影的能量通量，采用vm 加 5/3 倍 vE0。",
+    "source": "writeHDF5Output.F90",
+    "line": 740
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_withoutPhi1_psiN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇ψN 投影的能量通量，采用vm 加 5/3 倍 vE0。",
+    "source": "writeHDF5Output.F90",
+    "line": 741
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_withoutPhi1_rHat",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇r̂ 投影的能量通量，采用vm 加 5/3 倍 vE0。",
+    "source": "writeHDF5Output.F90",
+    "line": 742
+  },
+  {
+    "group": "新经典输运",
+    "name": "heatFlux_withoutPhi1_rN",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "沿 ∇rN 投影的能量通量，采用vm 加 5/3 倍 vE0。",
+    "source": "writeHDF5Output.F90",
+    "line": 743
+  },
+  {
+    "group": "新经典输运",
+    "name": "NTV",
+    "type": "float64",
+    "shape": "Nspecies × Niter",
+    "description": "各物种的新经典环向黏滞诊断。仅在 Boozer 几何中计算。",
+    "source": "writeHDF5Output.F90",
+    "line": 746
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "jHat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Niter",
+    "description": "局域平行电流密度 j·B/|B|，按 e n̄ v̄ 归一化。",
+    "source": "writeHDF5Output.F90",
+    "line": 747
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSABjHat",
+    "type": "float64",
+    "shape": "Niter",
+    "description": "磁面平均 ⟨j·B⟩ 除以 e n̄ v̄ B̄。存在外加感应驱动时含其贡献。",
+    "source": "writeHDF5Output.F90",
+    "line": 749
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSABjHatOverB0",
+    "type": "float64",
+    "shape": "Niter",
+    "description": "FSABjHat 除以归一化参考场 B₀。",
+    "source": "writeHDF5Output.F90",
+    "line": 751
+  },
+  {
+    "group": "电流与流体矩",
+    "name": "FSABjHatOverRootFSAB2",
+    "type": "float64",
+    "shape": "Niter",
+    "description": "FSABjHat 除以磁场均方根。",
+    "source": "writeHDF5Output.F90",
+    "line": 752
+  },
+  {
+    "group": "物理与驱动",
+    "name": "Phi1Hat",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Niter",
+    "description": "归一化面内电势起伏 Φ₁/Φ̄。",
+    "source": "writeHDF5Output.F90",
+    "line": 755
+  },
+  {
+    "group": "物理与驱动",
+    "name": "dPhi1Hatdtheta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Niter",
+    "description": "面内电势起伏对极向角的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 757
+  },
+  {
+    "group": "物理与驱动",
+    "name": "dPhi1Hatdzeta",
+    "type": "float64",
+    "shape": "Nzeta × Ntheta × Niter",
+    "description": "面内电势起伏对环向角的导数。",
+    "source": "writeHDF5Output.F90",
+    "line": 760
+  },
+  {
+    "group": "物理与驱动",
+    "name": "lambda",
+    "type": "float64",
+    "shape": "Niter",
+    "description": "自洽求电势时施加零磁面平均约束的拉格朗日乘子。",
+    "source": "writeHDF5Output.F90",
+    "line": 764
+  },
+  {
+    "group": "运行与状态",
+    "name": "elapsed time (s)",
+    "type": "float64",
+    "shape": "Niter",
+    "description": "写入该次诊断时记录的耗时，单位为秒。",
+    "source": "writeHDF5Output.F90",
+    "line": 769
+  },
+  {
+    "group": "分布函数",
+    "name": "full_f",
+    "type": "float64",
+    "shape": "Nxᵉ × Nξᵉ × Nζᵉ × Nθᵉ × Nspecies × Niter",
+    "description": "在导出网格上的总分布函数，按 n̄/v̄³ 归一化。",
+    "source": "writeHDF5Output.F90",
+    "line": 772
+  },
+  {
+    "group": "分布函数",
+    "name": "delta_f",
+    "type": "float64",
+    "shape": "Nxᵉ × Nξᵉ × Nζᵉ × Nθᵉ × Nspecies × Niter",
+    "description": "扣除最低阶 Maxwell 分布后的扰动分布函数，按 n̄/v̄³ 归一化。",
+    "source": "writeHDF5Output.F90",
+    "line": 776
+  },
+  {
+    "group": "物理与驱动",
+    "name": "sources",
+    "type": "float64",
+    "shape": "Nsrc × Nspecies × Niter",
+    "description": "消除方程零空间所需的辅助源幅值，源数量随约束方案变化。",
+    "source": "writeHDF5Output.F90",
+    "line": 781
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dHeatFluxdLambda",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Nspecies × Niter",
+    "description": "能量通量对几何参数的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 786
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dParticleFluxdLambda",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Nspecies × Niter",
+    "description": "粒子通量对几何参数的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 789
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dParallelFlowdLambda",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Nspecies × Niter",
+    "description": "平行流对几何参数的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 792
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dTotalHeatFluxdLambda",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "总能量通量对几何参数的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 795
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dRadialCurrentdLambda",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "径向电流对几何参数的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 798
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dBootstrapdLambda",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "自举电流对几何参数的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 801
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dPhidPsidLambda",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "径向电势梯度对几何参数的伴随灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 804
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dHeatFluxdLambda_finitediff",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Nspecies × Niter",
+    "description": "能量通量对几何参数的有限差分灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 807
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dParticleFluxdLambda_finitediff",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Nspecies × Niter",
+    "description": "粒子通量对几何参数的有限差分灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 808
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dParallelFlowdLambda_finitediff",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Nspecies × Niter",
+    "description": "平行流对几何参数的有限差分灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 809
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dTotalHeatFluxdLambda_finitediff",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "总能量通量对几何参数的有限差分灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 810
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dRadialCurrentdLambda_finitediff",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "径向电流对几何参数的有限差分灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 811
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dBootstrapdLambda_finitediff",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "自举电流对几何参数的有限差分灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 812
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "particleFluxPercentError",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Nspecies × Niter",
+    "description": "粒子通量伴随与有限差分灵敏度的百分比误差。",
+    "source": "writeHDF5Output.F90",
+    "line": 813
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "heatFluxPercentError",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Nspecies × Niter",
+    "description": "能量通量伴随与有限差分灵敏度的百分比误差。",
+    "source": "writeHDF5Output.F90",
+    "line": 814
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "parallelFlowPercentError",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Nspecies × Niter",
+    "description": "平行流伴随与有限差分灵敏度的百分比误差。",
+    "source": "writeHDF5Output.F90",
+    "line": 815
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "bootstrapPercentError",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "自举电流伴随与有限差分灵敏度的百分比误差。",
+    "source": "writeHDF5Output.F90",
+    "line": 816
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "totalHeatFluxPercentError",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "总能量通量伴随与有限差分灵敏度的百分比误差。",
+    "source": "writeHDF5Output.F90",
+    "line": 817
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "radialCurrentPercentError",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "径向电流伴随与有限差分灵敏度的百分比误差。",
+    "source": "writeHDF5Output.F90",
+    "line": 818
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dPhidPsiPercentError",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "径向电势梯度伴随与有限差分灵敏度的百分比误差。",
+    "source": "writeHDF5Output.F90",
+    "line": 820
+  },
+  {
+    "group": "伴随灵敏度",
+    "name": "dPhidPsidLambda_finitediff",
+    "type": "float64",
+    "shape": "NModesAdjoint × NLambdas × Niter",
+    "description": "径向电势梯度对几何参数的有限差分灵敏度。",
+    "source": "writeHDF5Output.F90",
+    "line": 821
+  },
+  {
+    "group": "新经典输运",
+    "name": "transportMatrix",
+    "type": "float64",
+    "shape": "3 × 3 或 2 × 2",
+    "description": "输运矩阵。RHSMode 取 2 时为 3×3，取 3 时为 2×2。",
+    "source": "writeHDF5Output.F90",
+    "line": 843
+  },
+  {
+    "group": "运行与状态",
+    "name": "finished",
+    "type": "整数",
+    "shape": "标量",
+    "description": "程序结束标志。还需核对求解状态、双极性残差和网格收敛。",
+    "source": "writeHDF5Output.F90",
+    "line": 1161
+  },
+  {
+    "group": "运行与状态",
+    "name": "didNonlinearCalculationConverge",
+    "type": "整数",
+    "shape": "标量",
+    "description": "自洽 Φ₁ 的非线性求解是否收敛。",
+    "source": "writeHDF5Output.F90",
+    "line": 1167
+  },
+  {
+    "group": "运行与状态",
+    "name": "input.namelist",
+    "type": "字符串",
+    "shape": "1",
+    "description": "记录输入文本。长文件可能截断，归档时保留原始输入。",
+    "source": "writeHDF5Output.F90",
+    "line": 1294
+  }
+]

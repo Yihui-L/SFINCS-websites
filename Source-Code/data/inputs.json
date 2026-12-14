@@ -1,0 +1,1307 @@
+[
+  {
+    "group": "general",
+    "name": "saveMatlabOutput",
+    "type": "logical",
+    "default": ".false.",
+    "description": "导出 MATLAB 可读的矩阵与向量，适合小规模调试。",
+    "source": "readInput.F90",
+    "line": 23
+  },
+  {
+    "group": "general",
+    "name": "MatlabOutputFilename",
+    "type": "character(len=200)",
+    "default": "\"sfincsMatrices\"",
+    "description": "MATLAB 输出文件的名称前缀。",
+    "source": "readInput.F90",
+    "line": 23
+  },
+  {
+    "group": "general",
+    "name": "outputFilename",
+    "type": "character(len=200)",
+    "default": "\"sfincsOutput.h5\"",
+    "description": "HDF5 结果文件名。每次计算使用单独目录以免覆盖。",
+    "source": "readInput.F90",
+    "line": 24
+  },
+  {
+    "group": "general",
+    "name": "solveSystem",
+    "type": "logical",
+    "default": ".true.",
+    "description": "是否求解离散系统。关闭时只用于检查构造过程。",
+    "source": "readInput.F90",
+    "line": 24
+  },
+  {
+    "group": "general",
+    "name": "RHSMode",
+    "type": "integer",
+    "default": "1",
+    "description": "1 求单个驱动响应，2 求单物种 3×3 输运矩阵，3 求单能 2×2 矩阵，4 和 5 分别计算固定电场与双极电场下的伴随灵敏度。",
+    "source": "readInput.F90",
+    "line": 24
+  },
+  {
+    "group": "general",
+    "name": "saveMatricesAndVectorsInBinary",
+    "type": "logical",
+    "default": ".false.",
+    "description": "按 PETSc 二进制格式导出矩阵与向量。",
+    "source": "readInput.F90",
+    "line": 25
+  },
+  {
+    "group": "general",
+    "name": "binaryOutputFilename",
+    "type": "character(len=200)",
+    "default": "\"sfincsBinary\"",
+    "description": "二进制文件名前缀。",
+    "source": "readInput.F90",
+    "line": 25
+  },
+  {
+    "group": "general",
+    "name": "ambipolarSolve",
+    "type": "logical",
+    "default": ".false.",
+    "description": "搜索使各动理学物种电荷加权径向粒子通量之和为零的径向电场。",
+    "source": "readInput.F90",
+    "line": 26
+  },
+  {
+    "group": "general",
+    "name": "NEr_ambipolarSolve",
+    "type": "integer",
+    "default": "20",
+    "description": "双极求根的电场试算次数上限。",
+    "source": "readInput.F90",
+    "line": 27
+  },
+  {
+    "group": "general",
+    "name": "Er_search_tolerance_dx",
+    "type": "real",
+    "default": "1.d-8",
+    "description": "SFINCS-lyh 的牛顿类方法用此值检测小步长。达到步长阈值仍须复核电流，Brent 法不用此值。",
+    "source": "readInput.F90",
+    "line": 27
+  },
+  {
+    "group": "general",
+    "name": "Er_search_tolerance_f",
+    "type": "real",
+    "default": "1.d-10",
+    "description": "归一化径向电流残差的绝对容差。SFINCS-lyh 的 Brent 法只在电流满足此阈值时接受根。",
+    "source": "readInput.F90",
+    "line": 27
+  },
+  {
+    "group": "general",
+    "name": "ambipolarSolveOption",
+    "type": "integer",
+    "default": "2",
+    "description": "1 用牛顿与二分混合法，2 用 Brent 法，3 用牛顿法。1 和 3 需要伴随导数。",
+    "source": "readInput.F90",
+    "line": 27
+  },
+  {
+    "group": "general",
+    "name": "Er_min",
+    "type": "real",
+    "default": "-100",
+    "description": "归一化电场初始下端点，Brent 法在未括住根时可向外扩展。",
+    "source": "readInput.F90",
+    "line": 27
+  },
+  {
+    "group": "general",
+    "name": "Er_max",
+    "type": "real",
+    "default": "100",
+    "description": "归一化电场初始上端点，Brent 法在未括住根时可向外扩展。",
+    "source": "readInput.F90",
+    "line": 28
+  },
+  {
+    "group": "geometryParameters",
+    "name": "GHat",
+    "type": "real",
+    "default": "3.7481d+0",
+    "description": "Boozer 坐标下磁场的归一化环向协变分量。",
+    "source": "readInput.F90",
+    "line": 31
+  },
+  {
+    "group": "geometryParameters",
+    "name": "IHat",
+    "type": "real",
+    "default": "0.0",
+    "description": "Boozer 坐标下磁场的归一化极向协变分量。",
+    "source": "readInput.F90",
+    "line": 31
+  },
+  {
+    "group": "geometryParameters",
+    "name": "iota",
+    "type": "real",
+    "default": "0.4542d+0",
+    "description": "旋转变换 ι，即安全因子 q 的倒数。",
+    "source": "readInput.F90",
+    "line": 31
+  },
+  {
+    "group": "geometryParameters",
+    "name": "epsilon_t",
+    "type": "real",
+    "default": "-0.07053d+0",
+    "description": "解析磁场模型中 cos θ 项的相对幅值。",
+    "source": "readInput.F90",
+    "line": 31
+  },
+  {
+    "group": "geometryParameters",
+    "name": "epsilon_h",
+    "type": "real",
+    "default": "0.05067d+0",
+    "description": "解析模型中螺旋余弦项的相对幅值。",
+    "source": "readInput.F90",
+    "line": 31
+  },
+  {
+    "group": "geometryParameters",
+    "name": "helicity_l",
+    "type": "integer",
+    "default": "2",
+    "description": "螺旋余弦项的极向模数。",
+    "source": "readInput.F90",
+    "line": 32
+  },
+  {
+    "group": "geometryParameters",
+    "name": "helicity_n",
+    "type": "integer",
+    "default": "10",
+    "description": "螺旋余弦项的环向模数，非零时决定解析模型的场周期数。",
+    "source": "readInput.F90",
+    "line": 32
+  },
+  {
+    "group": "geometryParameters",
+    "name": "B0OverBBar",
+    "type": "real",
+    "default": "1.0",
+    "description": "参考磁场 B₀ 与归一化磁场之比。",
+    "source": "readInput.F90",
+    "line": 32
+  },
+  {
+    "group": "geometryParameters",
+    "name": "geometryScheme",
+    "type": "integer",
+    "default": "1",
+    "description": "磁几何来源。1 用解析场，2 至 4 用内置构型，5 读取 VMEC wout，11 至 13 使用 Boozer 数据。",
+    "source": "readInput.F90",
+    "line": 32
+  },
+  {
+    "group": "geometryParameters",
+    "name": "epsilon_antisymm",
+    "type": "real",
+    "default": "0.0",
+    "description": "解析模型中反对称正弦项的相对幅值。",
+    "source": "readInput.F90",
+    "line": 33
+  },
+  {
+    "group": "geometryParameters",
+    "name": "helicity_antisymm_l",
+    "type": "integer",
+    "default": "1",
+    "description": "反对称正弦项的极向模数。",
+    "source": "readInput.F90",
+    "line": 33
+  },
+  {
+    "group": "geometryParameters",
+    "name": "helicity_antisymm_n",
+    "type": "integer",
+    "default": "0",
+    "description": "反对称正弦项的环向模数。非零 helicity_n 应整除该值。",
+    "source": "readInput.F90",
+    "line": 33
+  },
+  {
+    "group": "geometryParameters",
+    "name": "equilibriumFile",
+    "type": "character(len=200)",
+    "default": "\"\"",
+    "description": "平衡文件路径，须匹配所选几何格式。",
+    "source": "readInput.F90",
+    "line": 34
+  },
+  {
+    "group": "geometryParameters",
+    "name": "min_Bmn_to_load",
+    "type": "real",
+    "default": "0.0",
+    "description": "读取磁谱的相对幅值阈值。提高阈值会丢弃弱谐波及关联几何量。",
+    "source": "readInput.F90",
+    "line": 34
+  },
+  {
+    "group": "geometryParameters",
+    "name": "psiAHat",
+    "type": "real",
+    "default": "0.15596d+0",
+    "description": "边界环向磁通除以 2π 后的归一化值，保留方向符号。",
+    "source": "readInput.F90",
+    "line": 35
+  },
+  {
+    "group": "geometryParameters",
+    "name": "inputRadialCoordinate",
+    "type": "integer",
+    "default": "3",
+    "description": "选择目标磁面的坐标。0 用 ψ̂，1 用 ψN，2 用 r̂，3 用 rN。",
+    "source": "readInput.F90",
+    "line": 35
+  },
+  {
+    "group": "geometryParameters",
+    "name": "inputRadialCoordinateForGradients",
+    "type": "integer",
+    "default": "4",
+    "description": "梯度坐标采用 0 至 3 的同一映射。取 4 时输入对 r̂ 的密度、温度导数和 Er。",
+    "source": "readInput.F90",
+    "line": 35
+  },
+  {
+    "group": "geometryParameters",
+    "name": "aHat",
+    "type": "real",
+    "default": "0.5585d+0",
+    "description": "有效小半径除以参考长度。VMEC 模式由平衡给出。",
+    "source": "readInput.F90",
+    "line": 35
+  },
+  {
+    "group": "geometryParameters",
+    "name": "psiHat_wish",
+    "type": "real",
+    "default": "-1",
+    "description": "请求的归一化环向磁通坐标 ψ̂，选项 0。",
+    "source": "readInput.F90",
+    "line": 36
+  },
+  {
+    "group": "geometryParameters",
+    "name": "psiN_wish",
+    "type": "real",
+    "default": "0.25",
+    "description": "请求的磁通分数 ψN = ψ̂/ψ̂a，选项 1。",
+    "source": "readInput.F90",
+    "line": 36
+  },
+  {
+    "group": "geometryParameters",
+    "name": "rHat_wish",
+    "type": "real",
+    "default": "-1",
+    "description": "请求的归一化半径 r̂ = â·√ψN，选项 2。",
+    "source": "readInput.F90",
+    "line": 36
+  },
+  {
+    "group": "geometryParameters",
+    "name": "rN_wish",
+    "type": "real",
+    "default": "0.5",
+    "description": "请求的相对半径 rN = √ψN，选项 3。",
+    "source": "readInput.F90",
+    "line": 36
+  },
+  {
+    "group": "geometryParameters",
+    "name": "VMECRadialOption",
+    "type": "integer",
+    "default": "1",
+    "description": "VMEC 取面规则。0 插值到目标面，1 取最近半网格面，2 取最近全网格面。",
+    "source": "readInput.F90",
+    "line": 37
+  },
+  {
+    "group": "geometryParameters",
+    "name": "VMEC_Nyquist_option",
+    "type": "integer",
+    "default": "1",
+    "description": "取 1 时跳过 VMEC 普通谱范围外的 Nyquist 模。",
+    "source": "readInput.F90",
+    "line": 37
+  },
+  {
+    "group": "geometryParameters",
+    "name": "rippleScale",
+    "type": "real",
+    "default": "1",
+    "description": "非轴对称或偏离准对称的谐波缩放系数。1 保持原幅值。",
+    "source": "readInput.F90",
+    "line": 37
+  },
+  {
+    "group": "geometryParameters",
+    "name": "EParallelHatSpec_bcdatFile",
+    "type": "character(len=200)",
+    "default": "\"\"",
+    "description": "按物种指定平行电场时使用的 bcdat 数据文件。",
+    "source": "readInput.F90",
+    "line": 37
+  },
+  {
+    "group": "geometryParameters",
+    "name": "Nperiods",
+    "type": "integer",
+    "default": "0",
+    "description": "整个环向包含的场周期数。读取 VMEC 时由 nfp 确定。",
+    "source": "readInput.F90",
+    "line": 37
+  },
+  {
+    "group": "geometryParameters",
+    "name": "boozer_bmnc",
+    "type": "real[2D]",
+    "default": "无显式初值",
+    "description": "Boozer 场强余弦谱，按极向和环向模数索引。使用时须明确给出完整数组。",
+    "source": "readInput.F90",
+    "line": 38
+  },
+  {
+    "group": "geometryParameters",
+    "name": "boozer_bmns",
+    "type": "real[2D]",
+    "default": "无显式初值",
+    "description": "Boozer 场强正弦谱，按极向和环向模数索引。使用时须明确给出完整数组。",
+    "source": "readInput.F90",
+    "line": 38
+  },
+  {
+    "group": "speciesParameters",
+    "name": "mHats",
+    "type": "real[1D]",
+    "default": "[1]",
+    "description": "各动理学物种的质量除以参考质量。",
+    "source": "readInput.F90",
+    "line": 40
+  },
+  {
+    "group": "speciesParameters",
+    "name": "Zs",
+    "type": "real[1D]",
+    "default": "[1]",
+    "description": "各动理学物种的带符号电荷数，电子为 −1。",
+    "source": "readInput.F90",
+    "line": 40
+  },
+  {
+    "group": "speciesParameters",
+    "name": "nHats",
+    "type": "real[1D]",
+    "default": "[1]",
+    "description": "各动理学物种的归一化输入密度。存在 Φ₁ 时，该值是零阶 Boltzmann 因子的系数，与局域总密度的磁面平均须分开。",
+    "source": "readInput.F90",
+    "line": 40
+  },
+  {
+    "group": "speciesParameters",
+    "name": "THats",
+    "type": "real[1D]",
+    "default": "[1]",
+    "description": "各动理学物种的温度除以参考温度。",
+    "source": "readInput.F90",
+    "line": 40
+  },
+  {
+    "group": "speciesParameters",
+    "name": "dNHatdpsiHats",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "各动理学物种归一化密度对 ψ̂ 的导数。",
+    "source": "readInput.F90",
+    "line": 41
+  },
+  {
+    "group": "speciesParameters",
+    "name": "dTHatdpsiHats",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "各动理学物种归一化温度对 ψ̂ 的导数。",
+    "source": "readInput.F90",
+    "line": 41
+  },
+  {
+    "group": "speciesParameters",
+    "name": "dNHatdpsiNs",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "各动理学物种归一化密度对 ψN 的导数。",
+    "source": "readInput.F90",
+    "line": 42
+  },
+  {
+    "group": "speciesParameters",
+    "name": "dTHatdpsiNs",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "各动理学物种归一化温度对 ψN 的导数。",
+    "source": "readInput.F90",
+    "line": 42
+  },
+  {
+    "group": "speciesParameters",
+    "name": "dNHatdrHats",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "各动理学物种归一化密度对 r̂ 的导数。",
+    "source": "readInput.F90",
+    "line": 43
+  },
+  {
+    "group": "speciesParameters",
+    "name": "dTHatdrHats",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "各动理学物种归一化温度对 r̂ 的导数。",
+    "source": "readInput.F90",
+    "line": 43
+  },
+  {
+    "group": "speciesParameters",
+    "name": "dNHatdrNs",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "各动理学物种归一化密度对 rN 的导数。",
+    "source": "readInput.F90",
+    "line": 48
+  },
+  {
+    "group": "speciesParameters",
+    "name": "dTHatdrNs",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "各动理学物种归一化温度对 rN 的导数。",
+    "source": "readInput.F90",
+    "line": 48
+  },
+  {
+    "group": "speciesParameters",
+    "name": "adiabaticZ",
+    "type": "real",
+    "default": "-1.0",
+    "description": "绝热物种的带符号电荷数。",
+    "source": "readInput.F90",
+    "line": 49
+  },
+  {
+    "group": "speciesParameters",
+    "name": "adiabaticMHat",
+    "type": "real",
+    "default": "5.446170214d-4",
+    "description": "绝热物种的归一化质量。",
+    "source": "readInput.F90",
+    "line": 49
+  },
+  {
+    "group": "speciesParameters",
+    "name": "adiabaticNHat",
+    "type": "real",
+    "default": "1.0",
+    "description": "绝热物种的归一化磁面平均密度。",
+    "source": "readInput.F90",
+    "line": 50
+  },
+  {
+    "group": "speciesParameters",
+    "name": "adiabaticTHat",
+    "type": "real",
+    "default": "1.0",
+    "description": "绝热物种的归一化温度。",
+    "source": "readInput.F90",
+    "line": 50
+  },
+  {
+    "group": "speciesParameters",
+    "name": "withAdiabatic",
+    "type": "logical",
+    "default": ".false.",
+    "description": "在准中性条件中加入绝热响应物种。",
+    "source": "readInput.F90",
+    "line": 51
+  },
+  {
+    "group": "speciesParameters",
+    "name": "NBIspecZ",
+    "type": "real",
+    "default": "1.0",
+    "description": "中性束注入产生的快离子的电荷数。",
+    "source": "readInput.F90",
+    "line": 54
+  },
+  {
+    "group": "speciesParameters",
+    "name": "NBIspecNHat",
+    "type": "real",
+    "default": "0.0",
+    "description": "快离子的归一化磁面平均密度。",
+    "source": "readInput.F90",
+    "line": 54
+  },
+  {
+    "group": "speciesParameters",
+    "name": "withNBIspec",
+    "type": "logical",
+    "default": ".false.",
+    "description": "在准中性条件中计入中性束注入快离子的贡献。",
+    "source": "readInput.F90",
+    "line": 54
+  },
+  {
+    "group": "physicsParameters",
+    "name": "Delta",
+    "type": "real",
+    "default": "4.5694d-3",
+    "description": "参考回旋半径与参考长度之比。参考热速度取 √(2T̄/m̄)。",
+    "source": "readInput.F90",
+    "line": 57
+  },
+  {
+    "group": "physicsParameters",
+    "name": "alpha",
+    "type": "real",
+    "default": "1.0",
+    "description": "电势能尺度与热能尺度之比 eΦ̄/T̄。",
+    "source": "readInput.F90",
+    "line": 57
+  },
+  {
+    "group": "physicsParameters",
+    "name": "nu_n",
+    "type": "real",
+    "default": "8.330d-3",
+    "description": "归一化碰撞频率尺度，与选用的密度、温度和库仑对数一致。",
+    "source": "readInput.F90",
+    "line": 57
+  },
+  {
+    "group": "physicsParameters",
+    "name": "EParallelHat",
+    "type": "real",
+    "default": "0",
+    "description": "归一化感应平行电场驱动。非零时电流含感应贡献。",
+    "source": "readInput.F90",
+    "line": 57
+  },
+  {
+    "group": "physicsParameters",
+    "name": "EParallelHatSpec",
+    "type": "real[1D]",
+    "default": "0",
+    "description": "按物种指定的平行电场驱动。",
+    "source": "readInput.F90",
+    "line": 57
+  },
+  {
+    "group": "physicsParameters",
+    "name": "collisionOperator",
+    "type": "integer",
+    "default": "0",
+    "description": "0 为完整线性化 Fokker–Planck 算子，1 仅保留俯仰角散射。",
+    "source": "readInput.F90",
+    "line": 58
+  },
+  {
+    "group": "physicsParameters",
+    "name": "constraintScheme",
+    "type": "integer",
+    "default": "-1",
+    "description": "消除动理学算子零空间的约束。−1 根据碰撞算子自动选择。",
+    "source": "readInput.F90",
+    "line": 58
+  },
+  {
+    "group": "physicsParameters",
+    "name": "includeXDotTerm",
+    "type": "logical",
+    "default": ".true.",
+    "description": "保留速率方向的平流项。",
+    "source": "readInput.F90",
+    "line": 58
+  },
+  {
+    "group": "physicsParameters",
+    "name": "includeElectricFieldTermInXiDot",
+    "type": "logical",
+    "default": ".true.",
+    "description": "保留径向电场对俯仰角变化率的贡献。",
+    "source": "readInput.F90",
+    "line": 59
+  },
+  {
+    "group": "physicsParameters",
+    "name": "useDKESExBDrift",
+    "type": "logical",
+    "default": ".false.",
+    "description": "使用 DKES 无压缩 E×B 漂移近似。",
+    "source": "readInput.F90",
+    "line": 59
+  },
+  {
+    "group": "physicsParameters",
+    "name": "include_fDivVE_term",
+    "type": "logical",
+    "default": ".false.",
+    "description": "上游已弃用，保留参数名以兼容历史输入。",
+    "source": "readInput.F90",
+    "line": 59
+  },
+  {
+    "group": "physicsParameters",
+    "name": "dPhiHatdpsiHat",
+    "type": "real",
+    "default": "0",
+    "description": "归一化磁面电势对 ψ̂ 的导数。",
+    "source": "readInput.F90",
+    "line": 60
+  },
+  {
+    "group": "physicsParameters",
+    "name": "dPhiHatdpsiN",
+    "type": "real",
+    "default": "0",
+    "description": "归一化磁面电势对 ψN 的导数。",
+    "source": "readInput.F90",
+    "line": 60
+  },
+  {
+    "group": "physicsParameters",
+    "name": "dPhiHatdrHat",
+    "type": "real",
+    "default": "0",
+    "description": "归一化磁面电势对 r̂ 的导数。",
+    "source": "readInput.F90",
+    "line": 60
+  },
+  {
+    "group": "physicsParameters",
+    "name": "dPhiHatdrN",
+    "type": "real",
+    "default": "0",
+    "description": "归一化磁面电势对 rN 的导数。",
+    "source": "readInput.F90",
+    "line": 60
+  },
+  {
+    "group": "physicsParameters",
+    "name": "Er",
+    "type": "real",
+    "default": "0",
+    "description": "归一化径向电场 −dΦ̂/dr̂。直接输入时梯度坐标取 4。",
+    "source": "readInput.F90",
+    "line": 60
+  },
+  {
+    "group": "physicsParameters",
+    "name": "includeTemperatureEquilibrationTerm",
+    "type": "logical",
+    "default": ".false.",
+    "description": "在驱动中计入不同温度 Maxwell 分布之间的碰撞热交换。",
+    "source": "readInput.F90",
+    "line": 62
+  },
+  {
+    "group": "physicsParameters",
+    "name": "includePhi1",
+    "type": "logical",
+    "default": ".false.",
+    "description": "考虑面内静电势起伏 Φ₁。可联立求解准中性方程或读取外部场。",
+    "source": "readInput.F90",
+    "line": 62
+  },
+  {
+    "group": "physicsParameters",
+    "name": "includePhi1InCollisionOperator",
+    "type": "logical",
+    "default": ".false.",
+    "description": "计入 Φ₁ 引起的密度变化对碰撞算子的影响。",
+    "source": "readInput.F90",
+    "line": 62
+  },
+  {
+    "group": "physicsParameters",
+    "name": "nuPrime",
+    "type": "real",
+    "default": "1",
+    "description": "单能模式的无量纲碰撞率。",
+    "source": "readInput.F90",
+    "line": 70
+  },
+  {
+    "group": "physicsParameters",
+    "name": "EStar",
+    "type": "real",
+    "default": "0",
+    "description": "单能模式的无量纲径向电场参数。",
+    "source": "readInput.F90",
+    "line": 70
+  },
+  {
+    "group": "physicsParameters",
+    "name": "magneticDriftScheme",
+    "type": "integer",
+    "default": "0",
+    "description": "选择切向磁漂移模型，0 时关闭该项。",
+    "source": "readInput.F90",
+    "line": 70
+  },
+  {
+    "group": "physicsParameters",
+    "name": "includePhi1InKineticEquation",
+    "type": "logical",
+    "default": ".true.",
+    "description": "在动理学方程中保留 Φ₁ 项，需要开启 includePhi1。",
+    "source": "readInput.F90",
+    "line": 70
+  },
+  {
+    "group": "physicsParameters",
+    "name": "quasineutralityOption",
+    "type": "integer",
+    "default": "1",
+    "description": "选择准中性方程。选项 2 采用 EUTERPE 形式并需要绝热物种。",
+    "source": "readInput.F90",
+    "line": 71
+  },
+  {
+    "group": "physicsParameters",
+    "name": "Krook",
+    "type": "real",
+    "default": "0",
+    "description": "碰撞项中的附加 Krook 系数，0 时关闭。",
+    "source": "readInput.F90",
+    "line": 71
+  },
+  {
+    "group": "physicsParameters",
+    "name": "externalPhi1Filename",
+    "type": "character(len=200)",
+    "default": "\"externalPhi1.h5\"",
+    "description": "外部面内电势的 HDF5 文件路径。",
+    "source": "readInput.F90",
+    "line": 71
+  },
+  {
+    "group": "physicsParameters",
+    "name": "readExternalPhi1",
+    "type": "logical",
+    "default": ".false.",
+    "description": "从文件读取 Φ₁，跳过自洽求解该电势的步骤。",
+    "source": "readInput.F90",
+    "line": 71
+  },
+  {
+    "group": "resolutionParameters",
+    "name": "forceOddNthetaAndNzeta",
+    "type": "logical",
+    "default": ".true.",
+    "description": "将偶数角向网格点数增加 1。实际值以输出为准。",
+    "source": "readInput.F90",
+    "line": 73
+  },
+  {
+    "group": "resolutionParameters",
+    "name": "Ntheta",
+    "type": "integer",
+    "default": "15",
+    "description": "一个极向周期内的角网格点数。",
+    "source": "readInput.F90",
+    "line": 74
+  },
+  {
+    "group": "resolutionParameters",
+    "name": "Nzeta",
+    "type": "integer",
+    "default": "15",
+    "description": "一个场周期内的环向角网格点数。",
+    "source": "readInput.F90",
+    "line": 75
+  },
+  {
+    "group": "resolutionParameters",
+    "name": "Nxi",
+    "type": "integer",
+    "default": "16",
+    "description": "分布函数的参考 Legendre 模数个数。选项 3 或最低截断要求可能使实际值更大，见 Nxi_for_x。",
+    "source": "readInput.F90",
+    "line": 76
+  },
+  {
+    "group": "resolutionParameters",
+    "name": "NL",
+    "type": "integer",
+    "default": "4",
+    "description": "表示 Rosenbluth 势的 Legendre 模数个数。",
+    "source": "readInput.F90",
+    "line": 77
+  },
+  {
+    "group": "resolutionParameters",
+    "name": "Nx",
+    "type": "integer",
+    "default": "5",
+    "description": "表示分布函数的速率网格点数。单能模式只用一个速率。",
+    "source": "readInput.F90",
+    "line": 78
+  },
+  {
+    "group": "resolutionParameters",
+    "name": "xMax",
+    "type": "real",
+    "default": "5.0",
+    "description": "适用的有限速率域上限，速率按物种热速度归一化。",
+    "source": "readInput.F90",
+    "line": 79
+  },
+  {
+    "group": "resolutionParameters",
+    "name": "solverTolerance",
+    "type": "real",
+    "default": "1d-6",
+    "description": "求解器容差。角度与速度离散误差需另做逐级加密检查。",
+    "source": "readInput.F90",
+    "line": 80
+  },
+  {
+    "group": "resolutionParameters",
+    "name": "NxPotentialsPerVth",
+    "type": "real",
+    "default": "40.0",
+    "description": "独立 Rosenbluth 势网格每个热速度区间的点数。",
+    "source": "readInput.F90",
+    "line": 81
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "useIterativeLinearSolver",
+    "type": "logical",
+    "default": ".true.",
+    "description": "开启时使用迭代线性求解，关闭时请求直接求解。",
+    "source": "readInput.F90",
+    "line": 84
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "thetaDerivativeScheme",
+    "type": "integer",
+    "default": "2",
+    "description": "极向导数。0 为谱配置，1 和 2 分别为三点与五点中心差分。",
+    "source": "readInput.F90",
+    "line": 84
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "zetaDerivativeScheme",
+    "type": "integer",
+    "default": "2",
+    "description": "环向导数。0 为谱配置，1 和 2 分别为三点与五点中心差分。",
+    "source": "readInput.F90",
+    "line": 84
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "ExBDerivativeSchemeTheta",
+    "type": "integer",
+    "default": "0",
+    "description": "E×B 漂移项的极向导数离散方案。",
+    "source": "readInput.F90",
+    "line": 85
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "ExBDerivativeSchemeZeta",
+    "type": "integer",
+    "default": "0",
+    "description": "E×B 漂移项的环向导数离散方案。",
+    "source": "readInput.F90",
+    "line": 85
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "xDotDerivativeScheme",
+    "type": "integer",
+    "default": "0",
+    "description": "速率平流项的导数离散方案。",
+    "source": "readInput.F90",
+    "line": 86
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "xGridScheme",
+    "type": "integer",
+    "default": "5",
+    "description": "选择分布函数的速率节点和插值方案。",
+    "source": "readInput.F90",
+    "line": 86
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "whichParallelSolverToFactorPreconditioner",
+    "type": "integer",
+    "default": "1",
+    "description": "预条件矩阵的并行分解后端。1 优先 MUMPS，2 请求 SuperLU_DIST，受 PETSc 构建选项限制。",
+    "source": "readInput.F90",
+    "line": 86
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "PETSCPreallocationStrategy",
+    "type": "integer",
+    "default": "1",
+    "description": "PETSc 稀疏矩阵的非零元预分配策略。",
+    "source": "readInput.F90",
+    "line": 87
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "xPotentialsGridScheme",
+    "type": "integer",
+    "default": "2",
+    "description": "选择 Rosenbluth 势的速率离散方案。",
+    "source": "readInput.F90",
+    "line": 87
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "xGrid_k",
+    "type": "real",
+    "default": "0",
+    "description": "速率正交多项式权函数 xᵏ exp(−x²) 的指数 k。",
+    "source": "readInput.F90",
+    "line": 87
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "magneticDriftDerivativeScheme",
+    "type": "integer",
+    "default": "3",
+    "description": "切向磁漂移的角向导数离散方案。",
+    "source": "readInput.F90",
+    "line": 87
+  },
+  {
+    "group": "otherNumericalParameters",
+    "name": "Nxi_for_x_option",
+    "type": "integer",
+    "default": "1",
+    "description": "选择不同速率节点保留的俯仰角模数，0 使用统一截断。",
+    "source": "readInput.F90",
+    "line": 88
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "preconditioner_x",
+    "type": "integer",
+    "default": "1",
+    "description": "预条件矩阵在速率方向的简化方案。",
+    "source": "readInput.F90",
+    "line": 90
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "preconditioner_x_min_L",
+    "type": "integer",
+    "default": "0",
+    "description": "启用速率方向预条件近似的最低 Legendre 阶数。",
+    "source": "readInput.F90",
+    "line": 90
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "preconditioner_zeta",
+    "type": "integer",
+    "default": "0",
+    "description": "预条件矩阵在环向角方向的简化方案。",
+    "source": "readInput.F90",
+    "line": 90
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "preconditioner_theta",
+    "type": "integer",
+    "default": "0",
+    "description": "预条件矩阵在极向角方向的简化方案。",
+    "source": "readInput.F90",
+    "line": 91
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "preconditioner_xi",
+    "type": "integer",
+    "default": "1",
+    "description": "预条件矩阵中不同俯仰角模之间的耦合近似。",
+    "source": "readInput.F90",
+    "line": 91
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "preconditioner_species",
+    "type": "integer",
+    "default": "1",
+    "description": "预条件矩阵中不同物种之间的碰撞耦合近似。",
+    "source": "readInput.F90",
+    "line": 91
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "reusePreconditioner",
+    "type": "logical",
+    "default": ".true.",
+    "description": "牛顿迭代间复用预条件矩阵。",
+    "source": "readInput.F90",
+    "line": 91
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "preconditioner_theta_min_L",
+    "type": "integer",
+    "default": "0",
+    "description": "启用极向预条件近似的最低 Legendre 阶数。",
+    "source": "readInput.F90",
+    "line": 92
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "preconditioner_zeta_min_L",
+    "type": "integer",
+    "default": "0",
+    "description": "启用环向预条件近似的最低 Legendre 阶数。",
+    "source": "readInput.F90",
+    "line": 92
+  },
+  {
+    "group": "preconditionerOptions",
+    "name": "preconditioner_magnetic_drifts_max_L",
+    "type": "integer",
+    "default": "2",
+    "description": "预条件矩阵保留磁漂移项的最高 Legendre 阶数。",
+    "source": "readInput.F90",
+    "line": 92
+  },
+  {
+    "group": "export_f",
+    "name": "export_full_f",
+    "type": "logical",
+    "default": ".false.",
+    "description": "导出总分布函数 f。",
+    "source": "readInput.F90",
+    "line": 94
+  },
+  {
+    "group": "export_f",
+    "name": "export_delta_f",
+    "type": "logical",
+    "default": ".false.",
+    "description": "导出扣除最低阶 Maxwell 分布后的 δf。",
+    "source": "readInput.F90",
+    "line": 94
+  },
+  {
+    "group": "export_f",
+    "name": "export_f_theta",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "分布函数导出的极向角 θ坐标。",
+    "source": "readInput.F90",
+    "line": 94
+  },
+  {
+    "group": "export_f",
+    "name": "export_f_zeta",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "分布函数导出的环向角 ζ坐标。",
+    "source": "readInput.F90",
+    "line": 94
+  },
+  {
+    "group": "export_f",
+    "name": "export_f_x",
+    "type": "real[1D]",
+    "default": "[1]",
+    "description": "分布函数导出的归一化速率 x坐标。",
+    "source": "readInput.F90",
+    "line": 94
+  },
+  {
+    "group": "export_f",
+    "name": "export_f_xi",
+    "type": "real[1D]",
+    "default": "[0]",
+    "description": "分布函数导出的俯仰角余弦 ξ坐标。",
+    "source": "readInput.F90",
+    "line": 94
+  },
+  {
+    "group": "export_f",
+    "name": "export_f_theta_option",
+    "type": "integer",
+    "default": "2",
+    "description": "分布函数导出时选择极向角 θ网格的方式。",
+    "source": "readInput.F90",
+    "line": 95
+  },
+  {
+    "group": "export_f",
+    "name": "export_f_zeta_option",
+    "type": "integer",
+    "default": "2",
+    "description": "分布函数导出时选择环向角 ζ网格的方式。",
+    "source": "readInput.F90",
+    "line": 95
+  },
+  {
+    "group": "export_f",
+    "name": "export_f_xi_option",
+    "type": "integer",
+    "default": "1",
+    "description": "0 保留 Legendre 系数，1 将其重建到 export_f_xi 指定的俯仰角余弦节点。",
+    "source": "readInput.F90",
+    "line": 95
+  },
+  {
+    "group": "export_f",
+    "name": "export_f_x_option",
+    "type": "integer",
+    "default": "0",
+    "description": "分布函数导出时选择归一化速率 x网格的方式。",
+    "source": "readInput.F90",
+    "line": 95
+  },
+  {
+    "group": "adjointOptions",
+    "name": "adjointBootstrapOption",
+    "type": "logical",
+    "default": ".false.",
+    "description": "计算自举电流的伴随灵敏度。",
+    "source": "readInput.F90",
+    "line": 97
+  },
+  {
+    "group": "adjointOptions",
+    "name": "adjointRadialCurrentOption",
+    "type": "logical",
+    "default": ".false.",
+    "description": "计算径向电流的伴随灵敏度。",
+    "source": "readInput.F90",
+    "line": 97
+  },
+  {
+    "group": "adjointOptions",
+    "name": "adjointTotalHeatFluxOption",
+    "type": "logical",
+    "default": ".false.",
+    "description": "计算所有物种总能量通量的伴随灵敏度。",
+    "source": "readInput.F90",
+    "line": 98
+  },
+  {
+    "group": "adjointOptions",
+    "name": "adjointHeatFluxOption",
+    "type": "logical[1D]",
+    "default": "全 .false.",
+    "description": "按物种选择能量通量灵敏度。",
+    "source": "readInput.F90",
+    "line": 98
+  },
+  {
+    "group": "adjointOptions",
+    "name": "adjointParticleFluxOption",
+    "type": "logical[1D]",
+    "default": "全 .false.",
+    "description": "按物种选择粒子通量灵敏度。",
+    "source": "readInput.F90",
+    "line": 98
+  },
+  {
+    "group": "adjointOptions",
+    "name": "nMinAdjoint",
+    "type": "integer",
+    "default": "0",
+    "description": "伴随计算采用的最低环向模数。",
+    "source": "readInput.F90",
+    "line": 99
+  },
+  {
+    "group": "adjointOptions",
+    "name": "mMinAdjoint",
+    "type": "integer",
+    "default": "0",
+    "description": "伴随计算采用的最低极向模数。",
+    "source": "readInput.F90",
+    "line": 99
+  },
+  {
+    "group": "adjointOptions",
+    "name": "nMaxAdjoint",
+    "type": "integer",
+    "default": "0",
+    "description": "伴随计算采用的最高环向模数。",
+    "source": "readInput.F90",
+    "line": 100
+  },
+  {
+    "group": "adjointOptions",
+    "name": "mMaxAdjoint",
+    "type": "integer",
+    "default": "0",
+    "description": "伴随计算采用的最高极向模数。",
+    "source": "readInput.F90",
+    "line": 100
+  },
+  {
+    "group": "adjointOptions",
+    "name": "adjointParallelFlowOption",
+    "type": "logical[1D]",
+    "default": "全 .false.",
+    "description": "按物种选择平行流灵敏度。",
+    "source": "readInput.F90",
+    "line": 100
+  },
+  {
+    "group": "adjointOptions",
+    "name": "discreteAdjointOption",
+    "type": "logical",
+    "default": ".true.",
+    "description": "选择离散伴随或连续伴随形式。",
+    "source": "readInput.F90",
+    "line": 100
+  },
+  {
+    "group": "adjointOptions",
+    "name": "debugAdjoint",
+    "type": "logical",
+    "default": ".false.",
+    "description": "用有限差分对照伴随灵敏度。",
+    "source": "readInput.F90",
+    "line": 101
+  },
+  {
+    "group": "adjointOptions",
+    "name": "deltaLambda",
+    "type": "real",
+    "default": "1.d-4",
+    "description": "伴随调试中施加的参数扰动步长。",
+    "source": "readInput.F90",
+    "line": 101
+  }
+]

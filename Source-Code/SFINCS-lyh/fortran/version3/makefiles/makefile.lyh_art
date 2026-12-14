@@ -1,0 +1,14 @@
+# Relocatable shared-library installation with mpifort, LAPACK and BLAS.
+# Set PETSC_DIR to the environment prefix. No hard-coded build-time paths.
+ifndef PETSC_DIR
+$(error Set PETSC_DIR to the installation prefix)
+endif
+PETSC_LIB ?= -lpetsc -llapack -lblas
+FC = mpifort
+FLINKER = mpifort
+LIBSTELL_DIR = mini_libstell
+LIBSTELL_FOR_SFINCS = mini_libstell/mini_libstell.a
+EXTRA_COMPILE_FLAGS = -O2 -I${PETSC_DIR}/include -ffree-line-length-none -fallow-argument-mismatch
+EXTRA_LINK_FLAGS = -L${PETSC_DIR}/lib -Wl,-rpath,${PETSC_DIR}/lib -lnetcdff -lnetcdf -lhdf5hl_fortran -lhdf5_hl -lhdf5_fortran -lhdf5
+SFINCS_IS_A_BATCH_SYSTEM_USED = no
+SFINCS_COMMAND_TO_SUBMIT_JOB =

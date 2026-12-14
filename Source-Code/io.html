@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPO · SFINCS 手册</title>
+<meta name="description" content="一次计算的最小单元是独立运行目录。目录内保存输入、平衡文件或其可追溯引用、运行命令、标准输出和本次新生成的 HDF5。">
+<link rel="canonical" href="https://yihui-l.github.io/SFINCS-websites/Source-Code/io.html">
+<link rel="stylesheet" href="../Source-Code/styles.css">
+<script defer src="../Source-Code/docs-ui.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<aside class="doc-sidebar" aria-label="手册目录">
+<div class="side-head">
+<a href="../" class="side-brand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><g transform="rotate(-30 24 24)"><ellipse cx="24" cy="24" rx="22" ry="13"/><ellipse cx="24" cy="24" rx="17" ry="9"/><ellipse cx="24" cy="24" rx="12" ry="5"/><path d="M5 17 Q18 12 25 24 T43 31" stroke="#74b9ea" stroke-width="2.5"/></g></svg><span>SFINCS<small>新经典输运手册</small></span></a>
+<form class="side-search" role="search" action="../Source-Code/search.html" method="get"><input type="search" name="q" placeholder="搜索方程、参数或算例" aria-label="搜索全部文档" required></form>
+</div>
+<nav class="side-toc" aria-label="全站目录"><section><h2><a href="../Source-Code/">使用手册</a></h2><ul>
+<li><a href="../Source-Code/physics.html">漂移动理学方程</a></li>
+<li><a href="../Source-Code/geometry.html">输入平衡与几何</a></li>
+<li><a href="../Source-Code/numerics.html">离散与并行求解</a></li>
+<li><a href="../Source-Code/ambipolar.html">双极电场与收敛</a></li>
+<li><a href="../Source-Code/io.html" aria-current="page">IPO</a></li>
+<li><a href="../Source-Code/units.html">物理量与单位换算</a></li>
+<li><a href="../Source-Code/parameters.html">输入参数索引</a></li>
+<li><a href="../Source-Code/outputs.html">HDF5 输出索引</a></li>
+</ul></section>
+<section><h2><a href="../Source-Code/changes.html">SFINCS-lyh 改动记录</a></h2><ul>
+<li><a href="../Source-Code/changes.html#thermal">温度均衡碰撞项</a></li>
+<li><a href="../Source-Code/changes.html#root">求根与电场更新</a></li>
+<li><a href="../Source-Code/changes.html#status">求解状态与输出</a></li>
+<li><a href="../Source-Code/changes.html#validation">输入与数值检查</a></li>
+<li><a href="../Source-Code/changes.html#tests">验证范围</a></li>
+</ul></section>
+<section><h2><a href="../#cases">算例</a></h2><ul>
+<li><a href="../Ambipolar/">W7-X 双极电场</a></li>
+</ul></section>
+</nav>
+</aside>
+<div class="doc-body"><div class="doc-sheet">
+<nav class="crumbs" aria-label="当前位置"><a href="../">手册首页</a> <span>/</span> <a href="../Source-Code/">使用手册</a> <span>/</span> IPO</nav>
+<main id="main" class="document">
+<header class="cover"><h1>IPO</h1><p>一次计算的最小单元是独立运行目录。目录内保存输入、平衡文件或其可追溯引用、运行命令、标准输出和本次新生成的 HDF5。</p></header>
+<section class="topic" id="input"><h2>Input · 输入文件<a class="headerlink" href="#input" aria-label="本节链接">¶</a></h2><div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">文件</th><th scope="col">用途</th><th scope="col">需要检查的内容</th></tr></thead><tbody><tr><td><code>input.namelist</code></td><td>主程序参数</td><td>按组序给出，组末保留斜杠和文件末换行。物种顺序在各个数组中一致。</td></tr><tr><td><code>wout_*.nc</code> 或 <code>.bc</code></td><td>外部磁几何</td><td>与 <code>geometryScheme</code> 匹配，确保所有 MPI 进程均可读取。</td></tr><tr><td><code>externalPhi1.h5</code></td><td>可选的外部面内电势</td><td>仅按指定模式使用。核对网格、归一化和 <code>externalPhi1Filename</code>。</td></tr><tr><td><code>profiles</code></td><td>可选的外部扫描输入</td><td>用于相关扫描工具。单磁面 Fortran 主程序直接从 namelist 接收局域值。</td></tr></tbody></table></div><h3>namelist 读取顺序</h3><p>下面列出组序。实际计算时需在各组填写物种、平衡和其他参数，可直接参照<a href="../Ambipolar/#data">算例输入</a>。</p><pre><code>&amp;general
+/
+&amp;geometryParameters
+/
+&amp;speciesParameters
+/
+&amp;physicsParameters
+/
+&amp;resolutionParameters
+/
+&amp;otherNumericalParameters
+/
+&amp;preconditionerOptions
+/
+&amp;export_f
+/</code></pre><p><code>RHSMode=4</code> 或 <code>5</code> 另需在末尾提供 <code>&amp;adjointOptions</code> 组。前八组即便使用初始设置也要按顺序保留。程序根据 <code>Zs</code> 的长度确定动力学物种数，各物种的密度、温度、质量及选用的梯度数组必须与之匹配。</p></section>
+<section class="topic" id="process"><h2>Process · 构建与运行<a class="headerlink" href="#process" aria-label="本节链接">¶</a></h2><p>使用现有可执行文件可直接运行。重新构建时，先使 MPI、实数 PETSc、HDF5 Fortran 和 NetCDF Fortran 的编译器与库路径一致。在 <code>fortran/version3</code> 目录下，<code>SFINCS_SYSTEM</code> 选择同名的 <code>makefiles/makefile.*</code> 构建配置。</p><pre><code>export SFINCS_SYSTEM=lyh_art
+make test_make
+make</code></pre><p>维护版的 <code>lyh_art</code> 配置用 <code>mpifort</code> 编译，并从 <code>PETSC_DIR</code> 所指环境查找头文件和共享库。请在构建前设置这一环境变量，确保 PETSc、LAPACK、BLAS 可链接。若本机使用不同编译器、库目录或链接方式，应选择适用的构建配置。以下命令在已准备好输入的独立运行目录中执行，要求 <code>sfincs</code> 已加入可执行文件搜索路径。</p><pre><code>export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+mpiexec -n 2 sfincs -ksp_converged_reason &gt; run.log 2&gt;&amp;1</code></pre><ol><li><code>sfincs_init</code> 建立 MPI 通信环境与 PETSc 上下文，读取 namelist。</li><li><code>sfincs_prepare</code> 校验输入、选择求解库、初始化几何和网格，按需读取外部面内电势。</li><li><code>sfincs_run</code> 统一径向导数，计算相关的经典输运量，初始化 HDF5，执行固定电场或双极求根，再结束输出。</li><li><code>sfincs_finalize</code> 释放相关数组，主程序结束 MPI。运行计时和失败诊断应与输入一并归档。</li></ol></section>
+<section class="topic" id="output"><h2>Output · 接收结果<a class="headerlink" href="#output" aria-label="本节链接">¶</a></h2><p>默认输出文件为 <code>sfincsOutput.h5</code>。<code>outputFilename</code> 可覆盖文件名。运行前使用新目录，避免把旧结果当成这一次的输出。若要保存分布函数或矩阵，先估算磁盘空间。</p><ul><li><strong>文件与运行。</strong> 检查进程退出码、当前运行日志、线性求解状态，以及文件中 <code>finished</code> 是否等于 <code>integerToRepresentTrue</code>。本版表示假的整数为 −1，在 Python 中直接转换成布尔值会得到真。</li><li><strong>身份。</strong> 核对 <code>rN</code>、<code>psiN</code>、<code>aHat</code>、几何选项、<code>Zs</code>、<code>mHats</code>、<code>nHats</code>、<code>THats</code>、梯度和归一化参数。外部程序应保留提交时的参数副本供比较。</li><li><strong>维度。</strong> 核对 <code>NIterations</code> 与实际记录列数。单右端问题的最后有效记录表示最终状态。矩阵模式的各列对应不同右端，不能只保留最后一列。</li><li><strong>数值。</strong> 非线性问题检查 <code>didNonlinearCalculationConverge</code> 及相关残差。确认目标物理量都是有限值，区分不适用的可选诊断，并在自动求根时<a href="../Source-Code/ambipolar.html#residual">复算双极性</a>。</li></ul><h3>用 Python 复算电流</h3><p>下例只演示无面内电势、单右端、h5py 维度为「物种 × 记录」的已完成计算。它用于数值复核，求解日志和输入身份仍应另行检查。</p><pre><code>import h5py, numpy as np
+with h5py.File(&quot;sfincsOutput.h5&quot;, &quot;r&quot;) as f:
+    def scalar(key):
+        return np.asarray(f[key][()]).item()
+    if (scalar(&quot;finished&quot;) != scalar(&quot;integerToRepresentTrue&quot;)
+        or scalar(&quot;RHSMode&quot;) != 1
+        or scalar(&quot;includePhi1&quot;) != scalar(&quot;integerToRepresentFalse&quot;)):
+        raise ValueError(&quot;Check run status and model&quot;)
+    z = f[&quot;Zs&quot;][:]
+    gamma = f[&quot;particleFlux_vm_rN&quot;]
+    count = scalar(&quot;NIterations&quot;)
+    if count &lt; 1 or gamma.shape != (len(z), count):
+        raise ValueError(&quot;Invalid dimensions&quot;)
+    charges = z * gamma[:, -1]
+    er = scalar(&quot;Er&quot;)
+    if not (np.isfinite(charges).all() and np.isfinite(er)):
+        raise ValueError(&quot;Nonfinite diagnostic&quot;)
+    J = charges.sum()
+    scale = np.abs(charges).max()
+    print(er, J, abs(J) / scale if scale else None)</code></pre><p><a href="../Source-Code/outputs.html">HDF5 输出索引</a>按功能列出实际写入路径。<a href="../Source-Code/units.html">物理量与单位换算</a>给出穿面流率和功率计算方法。</p></section>
+
+<nav class="reading-order" aria-label="翻页"><a rel="prev" href="../Source-Code/ambipolar.html">← 双极电场与收敛</a><a rel="next" href="../Source-Code/units.html">物理量与单位换算 →</a></nav>
+</main>
+<footer class="doc-footer"><a href="../">SFINCS 新经典输运手册</a><span>Fortran v3 · <a href="../Source-Code/SFINCS-lyh/LICENSE">许可声明</a></span></footer>
+</div></div>
+</body></html>

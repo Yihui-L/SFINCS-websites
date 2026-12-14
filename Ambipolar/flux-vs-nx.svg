@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 478 300" width="956" height="600" role="img"><title>Normalized energy flux (log scale)</title>
+<rect width="478" height="300" fill="#fff"/>
+<g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#334353">
+<text x="19" y="26" font-weight="bold" font-size="17">Normalized energy flux (log scale)</text>
+<path d="M68 238.00H445" stroke="#d8e2eb"/><text x="57" y="243.00" text-anchor="end">10⁻⁹</text>
+<path d="M68 195.75H445" stroke="#d8e2eb"/><text x="57" y="200.75" text-anchor="end">10⁻⁸</text>
+<path d="M68 153.50H445" stroke="#d8e2eb"/><text x="57" y="158.50" text-anchor="end">10⁻⁷</text>
+<path d="M68 111.25H445" stroke="#d8e2eb"/><text x="57" y="116.25" text-anchor="end">10⁻⁶</text>
+<path d="M68 69.00H445" stroke="#d8e2eb"/><text x="57" y="74.00" text-anchor="end">10⁻⁵</text>
+<path d="M68 57V238H445" fill="none" stroke="#66798b" stroke-width="1.4"/>
+<path d="M80.00 238v6" stroke="#66798b"/><text x="80.00" y="263" text-anchor="middle">2</text>
+<path d="M138.67 238v6" stroke="#66798b"/><text x="138.67" y="263" text-anchor="middle">3</text>
+<path d="M197.33 238v6" stroke="#66798b"/><text x="197.33" y="263" text-anchor="middle">4</text>
+<path d="M256.00 238v6" stroke="#66798b"/><text x="256.00" y="263" text-anchor="middle">5</text>
+<path d="M314.67 238v6" stroke="#66798b"/><text x="314.67" y="263" text-anchor="middle">6</text>
+<path d="M432.00 238v6" stroke="#66798b"/><text x="432.00" y="263" text-anchor="middle">8</text>
+<text x="256" y="286" text-anchor="middle">N<tspan dy="4" font-size="13">x</tspan></text>
+<path d="M72 46h25" stroke="#145884" stroke-width="2.5"/><text x="105" y="51">Hydrogen ions</text>
+<polyline points="80.00,141.20 138.67,114.38 197.33,152.34 256.00,126.40 314.67,221.50 432.00,222.53" fill="none" stroke="#145884" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="80.00" cy="141.20" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="138.67" cy="114.38" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="197.33" cy="152.34" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="256.00" cy="126.40" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="314.67" cy="221.50" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="432.00" cy="222.53" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<path d="M232 46h25" stroke="#a94d17" stroke-width="2.5" stroke-dasharray="7 4"/><text x="265" y="51">Electrons</text>
+<polyline points="80.00,112.48 138.67,83.03 197.33,125.69 256.00,84.79 314.67,211.82 432.00,213.58" fill="none" stroke="#a94d17" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<rect x="75.50" y="107.98" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
+<rect x="134.17" y="78.53" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
+<rect x="192.83" y="121.19" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
+<rect x="251.50" y="80.29" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
+<rect x="310.17" y="207.32" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
+<rect x="427.50" y="209.08" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
+</g></svg>
