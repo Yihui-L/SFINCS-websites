@@ -1,6 +1,6 @@
 module solver
 
-  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_is_finite
   use globalVariables
   use adjointDiagnostics
   use writeHDF5Output
@@ -11,12 +11,127 @@ module solver
 
 contains
 
+  subroutine require_success(code)
+    PetscErrorCode :: code
+    if (code /= 0) error stop "PETSc error during linear equation verification"
+  end subroutine
+
+  ! Recompute the unpreconditioned two-norm on the distributed system.
+  ! Reuse its factorization for bounded defect correction only when required.
+  ! No extra convergence reports from the internal correction KSP: a caller
+  ! sees one main solver status for each field, even with -ksp_converged_reason.
+  subroutine check_linear_residual(kspMain,op,b,xsol,transposed,noStep,reportSNES)
+    KSP :: kspMain, correction
+    Mat :: op
+    Vec :: b,xsol,defect,dx
+    PC :: sharedPC
+    logical :: transposed,noStep,reportSNES
+    PetscErrorCode :: err
+    PetscReal :: bn,rn,limit,rt,at,dt,corrTol
+    PetscInt :: budget,spent,its
+    PetscBool :: supplied
+    integer :: attempt
+
+    call KSPGetTolerances(kspMain,rt,at,dt,budget,err)
+    call require_success(err)
+    ! PETSc PREONLY skips the Krylov tolerance options. For a direct
+    ! solve these options govern the independent acceptance check only.
+    if (.not.useIterativeLinearSolver) then
+#if (PETSC_VERSION_MAJOR > 3 || (PETSC_VERSION_MAJOR==3 && PETSC_VERSION_MINOR >= 8))
+       call PetscOptionsGetReal(PETSC_NULL_OPTIONS,PETSC_NULL_CHARACTER,'-ksp_rtol',rt,supplied,err)
+       call require_success(err)
+       call PetscOptionsGetReal(PETSC_NULL_OPTIONS,PETSC_NULL_CHARACTER,'-ksp_atol',at,supplied,err)
+#elif (PETSC_VERSION_MAJOR==3 && PETSC_VERSION_MINOR >= 7)
+       call PetscOptionsGetReal(PETSC_NULL_OBJECT,PETSC_NULL_CHARACTER,'-ksp_rtol',rt,supplied,err)
+       call require_success(err)
+       call PetscOptionsGetReal(PETSC_NULL_OBJECT,PETSC_NULL_CHARACTER,'-ksp_atol',at,supplied,err)
+#else
+       call PetscOptionsGetReal(PETSC_NULL_CHARACTER,'-ksp_rtol',rt,supplied,err)
+       call require_success(err)
+       call PetscOptionsGetReal(PETSC_NULL_CHARACTER,'-ksp_atol',at,supplied,err)
+#endif
+       call require_success(err)
+    end if
+    if (.not.ieee_is_finite(rt) .or. .not.ieee_is_finite(at) .or. rt<0 .or. rt>=1 .or. at<0) &
+         error stop "Invalid linear residual tolerance"
+    call VecNorm(b,NORM_2,bn,err)
+    call require_success(err)
+    if (.not.ieee_is_finite(bn)) error stop "Nonfinite linear right hand side"
+    limit=max(at,rt*bn)
+    if (noStep) then
+       ! No matrix is assembled for a zero source.
+       if (bn>limit) error stop "Linear solve skipped a nonzero drive"
+       return
+    end if
+    call KSPGetIterationNumber(kspMain,spent,err)
+    call require_success(err)
+    call VecDuplicate(b,defect,err)
+    call require_success(err)
+    do attempt=0,3
+       if (transposed) then
+          call MatMultTranspose(op,xsol,defect,err)
+       else
+          call MatMult(op,xsol,defect,err)
+       end if
+       call require_success(err)
+       call VecAYPX(defect,-one,b,err)
+       call require_success(err)
+       call VecNorm(defect,NORM_2,rn,err)
+       call require_success(err)
+       if (masterProc) print '(a,i0,3(a,es24.16))', 'Linear residual check ',attempt, &
+            ' norm=',rn,' rhs=',bn,' limit=',limit
+       if (.not.ieee_is_finite(rn)) error stop "Nonfinite linear residual"
+       if (rn<=limit) exit
+       if (attempt==3 .or. spent>=budget) error stop "Linear solve failed true residual check"
+       ! Right-preconditioned FGMRES stores preconditioned basis vectors,
+       ! avoiding a second application of an ill-conditioned approximate inverse.
+       call KSPGetPC(kspMain,sharedPC,err)
+       call require_success(err)
+       call KSPCreate(MPIComm,correction,err)
+       call require_success(err)
+       call KSPSetPC(correction,sharedPC,err)
+       call require_success(err)
+       call KSPSetType(correction,KSPFGMRES,err)
+       call require_success(err)
+       call KSPSetPCSide(correction,PC_RIGHT,err)
+       call require_success(err)
+       call KSPGMRESSetRestart(correction,min(100,budget-spent),err)
+       call require_success(err)
+       corrTol=min(0.25d0,0.25d0*limit/rn)
+       call KSPSetTolerances(correction,corrTol,at,dt,budget-spent,err)
+       call require_success(err)
+       call VecDuplicate(b,dx,err)
+       call require_success(err)
+       if (transposed) then
+          call KSPSolveTranspose(correction,defect,dx,err)
+       else
+          call KSPSolve(correction,defect,dx,err)
+       end if
+       call require_success(err)
+       call checkIfKSPConverged(correction)
+       call KSPGetIterationNumber(correction,its,err)
+       call require_success(err)
+       spent=spent+its
+       call VecAXPY(xsol,one,dx,err)
+       call require_success(err)
+       call VecDestroy(dx,err)
+       call KSPDestroy(correction,err)
+       call require_success(err)
+    end do
+    if (reportSNES .and. attempt>0 .and. masterProc) &
+         print '(a,es24.16)', 'Corrected Residual function norm: ',rn
+    call VecDestroy(defect,err)
+    call require_success(err)
+  end subroutine
+
   subroutine mainSolverLoop
 
     implicit none
 
     PetscErrorCode :: ierr
-    Vec :: solutionVec, residualVec
+    Vec :: solutionVec, residualVec, linearRHS, zeroState
+    logical :: savedMatlab, savedBinary
+    integer :: savedResidualIndex
     Mat :: matrix, preconditionerMatrix
     SNES :: mysnes
     KSP :: KSPInstance, KSPInstance_adjoint
@@ -220,12 +335,18 @@ contains
           call KSPGetPC(KSPInstance, preconditionerContext, ierr)
           call PCSetType(preconditionerContext, PCLU, ierr)
           call KSPSetType(KSPInstance, KSPPREONLY, ierr)
+          call KSPSetTolerances(KSPInstance, solverTolerance, PETSC_DEFAULT_REAL, &
+               PETSC_DEFAULT_REAL, PETSC_DEFAULT_INTEGER, ierr)
+          call require_success(ierr)
           ! Allow options to be controlled using command-line flags:
           call KSPSetFromOptions(KSPInstance, ierr)
           if (discreteAdjointOption .eqv. .false.) then
             call KSPGetPC(KSPInstance_adjoint, preconditionerContext_adjoint, ierr)
             call PCSetType(preconditionerContext_adjoint, PCLU, ierr)
             call KSPSetType(KSPInstance_adjoint, KSPPREONLY, ierr)
+            call KSPSetTolerances(KSPInstance_adjoint, solverTolerance, PETSC_DEFAULT_REAL, &
+                 PETSC_DEFAULT_REAL, PETSC_DEFAULT_INTEGER, ierr)
+            call require_success(ierr)
 !             Allow options to be controlled using command-line flags:
             call KSPSetFromOptions(KSPInstance_adjoint, ierr)
           end if
@@ -508,6 +629,34 @@ contains
                 if (stepsTaken > 0 .or. reason_int <= 0) call checkIfKSPConverged(KSPInstance)
                 if (reason_int <= 0 .and. .not. (stepsTaken == 1 .and. reason_int == -5)) &
                    error stop "Linear SNES failed"
+                ! A positive KSP reason can reflect only an estimated / left-preconditioned
+                ! norm. For a linear DKE, b = -F(0). Never use the latest line-search
+                ! trial or the monitor as a substitute for the accepted solution.
+                call VecDuplicate(solutionVec,linearRHS,ierr)
+                call require_success(ierr)
+                call VecDuplicate(solutionVec,zeroState,ierr)
+                call require_success(ierr)
+                call VecSet(zeroState,zero,ierr)
+                call require_success(ierr)
+                ! This internal evaluation must not append F(0) to the SNES
+                ! history or replace its last residual or debug matrices.
+                savedMatlab = saveMatlabOutput
+                savedBinary = saveMatricesAndVectorsInBinary
+                savedResidualIndex = iterationForResidualOutput
+                saveMatlabOutput = .false.
+                saveMatricesAndVectorsInBinary = .false.
+                call evaluateResidual(mysnes,zeroState,linearRHS,userContext,ierr)
+                saveMatlabOutput = savedMatlab
+                saveMatricesAndVectorsInBinary = savedBinary
+                iterationForResidualOutput = savedResidualIndex
+                call require_success(ierr)
+                call VecDestroy(zeroState,ierr)
+                call require_success(ierr)
+                call VecScale(linearRHS,-one,ierr)
+                call require_success(ierr)
+                call check_linear_residual(KSPInstance,matrix,linearRHS,solutionVec,.false.,stepsTaken==0,.true.)
+                call VecDestroy(linearRHS,ierr)
+                call require_success(ierr)
                 iterationForMatrixOutput = 1
                 call diagnostics(solutionVec,1)
                 didNonlinearCalculationConverge = integerToRepresentTrue
@@ -679,7 +828,10 @@ contains
              end if
              time1 = MPI_Wtime()
 
-             if (solveSystem) call checkIfKSPConverged(KSPInstance)
+             if (solveSystem) then
+                call checkIfKSPConverged(KSPInstance)
+                call check_linear_residual(KSPInstance,matrix,residualVec,solutionVec,.false.,.false.,.false.)
+             end if
 
              ! Compute flows, fluxes, etc.:
              call diagnostics(solutionVec, whichRHS)
@@ -732,10 +884,12 @@ contains
           call KSPSolve(KSPInstance_adjoint,adjointRHSVec,adjointSolutionJr, ierr)
           if (ierr /= 0) error stop "PETSc linear solve failed"
           call checkIfKSPConverged(KSPInstance_adjoint)
+          call check_linear_residual(KSPInstance_adjoint,adjointMatrix,adjointRHSVec,adjointSolutionJr,.false.,.false.,.false.)
         else
           call KSPSolveTranspose(KSPInstance,adjointRHSVec,adjointSolutionJr, ierr)
           if (ierr /= 0) error stop "PETSc linear solve failed"
           call checkIfKSPConverged(KSPInstance)
+          call check_linear_residual(KSPInstance,matrix,adjointRHSVec,adjointSolutionJr,.true.,.false.,.false.)
         end if
       end if
 
@@ -861,10 +1015,12 @@ contains
               call KSPSolve(KSPInstance_adjoint,adjointRHSVec,adjointSolutionVec, ierr)
               if (ierr /= 0) error stop "PETSc linear solve failed"
               call checkIfKSPConverged(KSPInstance_adjoint)
+              call check_linear_residual(KSPInstance_adjoint,adjointMatrix,adjointRHSVec,adjointSolutionVec,.false.,.false.,.false.)
             else
               call KSPSolveTranspose(KSPInstance,adjointRHSVec,adjointSolutionVec, ierr)
               if (ierr /= 0) error stop "PETSc linear solve failed"
               call checkIfKSPConverged(KSPInstance)
+              call check_linear_residual(KSPInstance,matrix,adjointRHSVec,adjointSolutionVec,.true.,.false.,.false.)
             end if
           end if
 
@@ -966,10 +1122,12 @@ contains
                 call KSPSolve(KSPInstance_adjoint,adjointRHSVec,adjointSolutionVec, ierr)
                 if (ierr /= 0) error stop "PETSc linear solve failed"
                 call checkIfKSPConverged(KSPInstance_adjoint)
+                call check_linear_residual(KSPInstance_adjoint,adjointMatrix,adjointRHSVec,adjointSolutionVec,.false.,.false.,.false.)
              else
                 call KSPSolveTranspose(KSPInstance,adjointRHSVec,adjointSolutionVec, ierr)
                 if (ierr /= 0) error stop "PETSc linear solve failed"
                 call checkIfKSPConverged(KSPInstance)
+                call check_linear_residual(KSPInstance,matrix,adjointRHSVec,adjointSolutionVec,.true.,.false.,.false.)
              end if
           end if
           time2 = MPI_Wtime()

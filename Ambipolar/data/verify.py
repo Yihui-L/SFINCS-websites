@@ -68,7 +68,13 @@ def check(*a,**kw):
         failed.append(a[0])
         print(a[0],'FAILED',repr(exc),flush=True)
 check('baseline')
-check('endpoint','swap1')
+check('historical_upper','swap1')
+if 'baseline' in results:
+    upper=results['baseline']['Er'] + 5.e-7
+    check('endpoint','swap1',edits=[('2.108662105502023',str(upper))])
+    if 'endpoint' in results:
+        assert results['endpoint']['trials']==4
+        np.testing.assert_allclose(results['endpoint']['Er'],upper,atol=1.e-14,rtol=0)
 check('one_step','kspcheck1',flags=['-ksp_max_it','1'],reject='DIVERGED_ITS|Linear solve failed')
 check('mpi_fail',ranks=2,flags=['-ksp_max_it','1'],reject='DIVERGED_ITS|Linear solve failed')
 check('two_ranks',ranks=2)

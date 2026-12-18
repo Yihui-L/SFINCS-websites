@@ -1,0 +1,60 @@
+&general
+    er_min = -20.0
+    er_max = 20.0
+    er_search_tolerance_f = 1e-12
+    ner_ambipolarsolve = 80
+    er_search_tolerance_dx = 1e-11
+    ambipolarsolve = .false.
+    ambipolarsolveoption = 2
+/
+
+&geometryparameters
+    geometryscheme = 5
+    vmecradialoption = 0
+    inputradialcoordinate = 3
+    equilibriumfile = 'wout_w7x.nc'
+    inputradialcoordinateforgradients = 3
+    rn_wish = 0.5764705882352941
+/
+
+&speciesparameters
+    zs = 1.0, -1.0
+    mhats = 1.0, 0.000544617021
+    nhats = 0.30930795847750864, 0.30930795847750864
+    thats = 0.8643598615916954, 1.4103375199051733
+    dnhatdrns = -0.1411718796764434, -0.1411718796764434
+    dthatdrns = -0.4698667687734601, -8.910514285074425
+/
+
+&physicsparameters
+    collisionoperator = 0
+    includephi1 = .false.
+    includexdotterm = .true.
+    includeelectricfieldterminxidot = .true.
+    usedkesexbdrift = .false.
+    magneticdriftscheme = 1
+    delta = 0.004569394911573953
+    alpha = 1.0
+    nu_n = 0.00833
+    dphihatdrn = 0.18014097185580585
+/
+
+&resolutionparameters
+    ntheta = 11
+    nzeta = 15
+    nxi = 126
+    nx = 10
+    solvertolerance = 1e-09
+/
+
+&othernumericalparameters
+/
+
+&preconditioneroptions
+/
+
+&export_f
+/
+
+&adjointoptions
+/

@@ -26,3 +26,28 @@ Use Python with NumPy and h5py. The upstream example checks also require h5dump.
 - The [W7-X regression](https://yihui-l.github.io/SFINCS-websites/Ambipolar/) uses a separate pinned VMEC equilibrium. Its script, inputs and tabulated results are distributed together with the case.
 
 Each test isolates an implementation property. For production studies track the same electric-field branch across a sequence of finer meshes. Check target observables, the physical current balance and the solver residuals separately. A positive KSP status can reflect a preconditioned norm. Compare with the true residual and an independent solver when the system is poorly conditioned.
+
+## Fixed-field and diagnostic checks
+
+Use the pinned [W7-X equilibrium](https://raw.githubusercontent.com/Yihui-L/T3D-websites/bf2fdd2f91ec5590638e30d0368b472fe8c94a87/Source-Code/T3D-lyh/tests/data/wout_w7x.nc) from the public test case. The linear driver checks its SHA-256 digest. Set `wout` to its absolute path. The independent VMEC checks require SciPy and a NetCDF3 file. Use a fresh output directory for each suite as above.
+
+```sh
+t="$v/tests_lyh"
+python3 "$t/boozer_check.py" "$v/sfincs" "$out/boozer"
+python3 "$t/external_phi.py" "$v/sfincs" "$out/phi"
+(cd "$out" && python3 "$t/vmec_geometry_check.py" "$v/sfincs" "$wout")
+python3 "$t/linear_check.py" "$v/sfincs" "$wout" "$out/linear"
+python3 "$t/metric_check.py" "$wout" "$out/linear/fill0/sfincsOutput.h5" "$out/linear/xi126/sfincsOutput.h5"
+e="$out/upstream/fortran/version3/examples"
+g="$e/geometryScheme4_2species_noEr_withPhi1InDKE/sfincsOutput.h5"
+a="$e/tokamak_1species_FPCollisions_noEr_withPhi1InDKE/sfincsOutput.h5"
+python3 "$t/momentum_check.py" "$g" "$a"
+python3 "$t/ntv_check.py" "$out/linear/fill0/sfincsOutput.h5" "$g" "$a"
+```
+
+- The [three fixed-field inputs](w7x/) use a hydrogen plasma with kinetic electrons. The small case checks invariance under three glibc allocator fill patterns. The next case checks GMRES and FGMRES on the same grid. Add `--large` to the linear driver for the more expensive 21-speed FGMRES case. Each accepted solve must satisfy the unpreconditioned residual check. The flag `-ksp_converged_reason` reports the original Krylov solve. Read the **last** `Linear residual check` and the process status before using output. A bounded correction may have followed that Krylov solve.
+- Geometry tests include a poloidal phase shift, both radial boundaries, signed helicities, sine harmonics and toroidal quadrature. With only one Boozer surface the code warns and takes missing radial derivatives to be zero. Use more surfaces for models requiring those derivatives.
+- The metric test reconstructs the VMEC surface and classical fluxes independently. The momentum test uses the parallel flow moment and the radial electric drift. VMEC lacks a viscosity kernel in this version. Check `NTVAvailable`, `uHatAvailable` and `classicalFluxAvailable` (1 true, −1 false) before reading the corresponding diagnostics. The Boozer NTV test checks internal consistency with pressure anisotropy. It does not calibrate the absolute torque.
+- The thermal driver also tests two nonzero polynomial weights, a 22-speed matrix action and exterior Rosenbluth potentials. The external potential driver checks valid periodic data and malformed inputs separately.
+
+See [classical transport](https://arxiv.org/abs/1903.12511), [speed discretization](https://arxiv.org/abs/1210.5289), [barycentric extrapolation](https://people.maths.ox.ac.uk/~trefethen/barystab.pdf) and PETSc's [residual norm](https://petsc.org/release/manualpages/KSP/KSPGetResidualNorm/) and [FGMRES](https://petsc.org/release/manualpages/KSP/KSPFGMRES/) descriptions.

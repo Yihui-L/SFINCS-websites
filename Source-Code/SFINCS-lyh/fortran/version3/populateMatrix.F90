@@ -9,7 +9,6 @@
     use globalVariables
     use sparsify
     use indices
-    use xGrid, only: xGrid_k
 
     implicit none
 
@@ -26,8 +25,8 @@
     ! 5 = preconditioner for adjoint Jacobian
 
     PetscErrorCode :: ierr
-    PetscScalar :: Z, nHat, THat, mHat, sqrtTHat, sqrtMHat, speciesFactor, speciesFactor2
-    PetscScalar :: T32m, factor, LFactor, temp, temp1, temp2, xDotFactor, xDotFactor2, stuffToAdd
+    PetscScalar :: Z, nHat, THat, mHat, sqrtTHat, sqrtMHat, speciesFactor
+    PetscScalar :: T32m, factor, LFactor, temp, xDotFactor, xDotFactor2, stuffToAdd
     PetscScalar :: factor1, factor2, factorJ1, factorJ2, factorJ3, factorJ4, factorJ5  !!Added by AM 2016-03
     PetscScalar, dimension(:), allocatable :: xb, expxb2, fM,f1b, CHatTimesf !! fM,f1b, CHatTimesf Added by AI (2017-09) 
     PetscScalar, dimension(:,:), allocatable :: thetaPartOfTerm, localThetaPartOfTerm
@@ -47,6 +46,7 @@
     PetscScalar, dimension(:,:), allocatable :: M11, M21, M32, LaplacianTimesX2WithoutL, nuDHat, M11J !! M11J Added by AI (2017-09)
     PetscScalar, dimension(:,:,:,:), allocatable :: nuDHatpol,nuDHatpolJ !nuDHatpol,nuDHatpolJ Added by AI (2017-09)
     PetscScalar, dimension(:), allocatable :: erfs, Psi_Chandra
+    PetscScalar, dimension(Nx) :: deflectionFactor
     PetscScalar, dimension(:,:), allocatable :: CHat, M22, M33, M12, M13, CHatJ !! CHatJ, Added by AI (2017-09) 
     PetscScalar, dimension(:,:), allocatable :: M22BackslashM21, M33BackslashM32
     PetscScalar, dimension(:,:,:), allocatable :: M22BackslashM21s, M33BackslashM32s
@@ -574,8 +574,7 @@
 
                       geometricFactor2 = 2.0 * BHat(ithetaRow,izeta) &
                       * (dBHat_sub_psi_dzeta(ithetaRow,izeta) - dBHat_sub_zeta_dpsiHat(ithetaRow,izeta) &
-                      + diotadpsiHat*GHat*BHat_sup_theta(itheta,izetaRow)/(DHat(itheta,izetaRow)*iota*iota) )
-                      ! Need to add shear term here!
+                      + diotadpsiHat*GHat*BHat_sup_theta(ithetaRow,izeta)/(DHat(ithetaRow,izeta)*iota*iota) )
                    case default
                       stop "Invalid magneticDriftScheme in d/dtheta term"
                    end select
@@ -1041,7 +1040,7 @@
 !!$                      do ix_row=ixMin,Nx
                    do ix_col=max(ixMinCol,min_x_for_L(L)),Nx
                       do ix_row=max(ixMin,min_x_for_L(L)),Nx
-                         call MatSetValueSparse(matrix, rowIndices(ix_row), colIndices(ix_col), &
+                         call MatSetSpeedValue(matrix, rowIndices(ix_row), colIndices(ix_col), &
                               stuffToAdd*xPartOfXDot(ix_row,ix_col), ADD_VALUES, ierr)
                       end do
                    end do
@@ -1059,7 +1058,7 @@
                             colIndex=getIndex(ispecies,ix_col,ell+1,itheta,izeta,BLOCK_F)
                             !do ix_row=ixMin,Nx
                             do ix_row=max(ixMin,min_x_for_L(L)),Nx
-                               call MatSetValueSparse(matrix, rowIndices(ix_row), colIndex, &
+                               call MatSetSpeedValue(matrix, rowIndices(ix_row), colIndex, &
                                     stuffToAdd*xPartOfXDot(ix_row,ix_col), ADD_VALUES, ierr)
                             end do
                          end do
@@ -1074,7 +1073,7 @@
                             colIndex=getIndex(ispecies,ix_col,ell+1,itheta,izeta,BLOCK_F)
                             !do ix_row=ixMin,Nx
                             do ix_row=max(ixMin,min_x_for_L(L)),Nx
-                               call MatSetValueSparse(matrix, rowIndices(ix_row), colIndex, &
+                               call MatSetSpeedValue(matrix, rowIndices(ix_row), colIndex, &
                                     stuffToAdd*xPartOfXDot(ix_row,ix_col), ADD_VALUES, ierr)
                             end do
                          end do
@@ -1552,7 +1551,7 @@
                          ell = L + 1
                          !do ix_col=ixMinCol,Nx
                          do ix_col=max(merge(1,ixMin,ell==0),min_x_for_L(ell)),Nx
-                            if (abs(nonlinearTerm_Lp1(ix_row,ix_col))>threshholdForInclusion) then
+                            if (nonlinearTerm_Lp1(ix_row,ix_col) /= zero) then
                                colIndex=getIndex(ispecies,ix_col,ell+1,itheta,izeta,BLOCK_F)
                                ! We must use MatSetValue instead of MatSetValueSparse here!!
                                call MatSetValue(matrix, rowIndex, colIndex, &
@@ -1566,7 +1565,7 @@
                          ell = L - 1
                          !do ix_col=ixMinCol,Nx
                          do ix_col=max(merge(1,ixMin,ell==0),min_x_for_L(ell)),Nx
-                            if (abs(nonlinearTerm_Lm1(ix_row,ix_col))>threshholdForInclusion) then
+                            if (nonlinearTerm_Lm1(ix_row,ix_col) /= zero) then
                                colIndex=getIndex(ispecies,ix_col,ell+1,itheta,izeta,BLOCK_F)
                                ! We must use MatSetValue instead of MatSetValueSparse here!!
                                call MatSetValue(matrix, rowIndex, colIndex, &
@@ -1827,17 +1826,7 @@
                    / (THats(iSpeciesB) * mHats(iSpeciesA)))
                    xb =  x * speciesFactor
                    expxb2 = exp(-xb*xb)
-                   do ix=1,Nx
-                      ! erf is vectorized in gfortran but not pathscale
-                      temp1 = xb(ix)
-#ifdef USE_GSL_ERF
-                      call erf(temp1, temp2)
-#else
-                      temp2 = erf(temp1)
-#endif
-                      erfs(ix) = temp2
-                   end do
-                   Psi_Chandra = (erfs - 2/sqrtpi * xb * expxb2) / (2*xb*xb)
+                   call buildDeflectionFactor()
                    
                    T32m = THats(iSpeciesA) * sqrt(THats(iSpeciesA)*mHats(ispeciesA))
                    
@@ -1846,8 +1835,7 @@
                    if (iSpeciesA /= iSpeciesB) then
                       select case (xGridScheme)
                       case (1,2,5,6)
-                         call polynomialInterpolationMatrix(Nx, Nx, x, xb, expx2*(x**xGrid_k), &
-                         expxb2*(xb**xGrid_k), fToFInterpolationMatrix)
+                         call polynomialInterpolationMatrix(Nx, Nx, x, xb, expx2, expxb2, fToFInterpolationMatrix)
                       case (3,4)
                          allocate(tempExtrapMatrix(Nx, Nx+1))
                          allocate(fToFInterpolationMatrix_plus1(Nx, Nx+1))
@@ -1901,12 +1889,12 @@
                          nuDHatpol(iSpeciesA, :,itheta,izeta) =  nuDHatpol(iSpeciesA, :,itheta,izeta) &
                          + (three*sqrtpi/four) / T32m &
                          * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) &
-                         * nHats(iSpeciesB)*preFactor*(erfs - Psi_Chandra)/(x*x*x)
+                         * nHats(iSpeciesB)*preFactor*deflectionFactor
                          
                          speciesFactor = 3*sqrtpi/four * nHats(iSpeciesB)* preFactor  &
                          * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) / T32m
                          
-                         do ix=1,Nx
+                         do ix=ixMin,Nx
                             !Now add the d2dx2 and ddx terms in CE:
                             !CE is diagonal in the species indices, so use iSpeciesA for both indices in CECD:
                             CECDpol(iSpeciesA, iSpeciesA, ix, :,itheta,izeta) = CECDpol(iSpeciesA, iSpeciesA, ix, :,itheta,izeta) &
@@ -1950,14 +1938,14 @@
                             nuDHatpolJ(iSpeciesA, :,itheta,izeta) =  nuDHatpolJ(iSpeciesA, :,itheta,izeta) &
                             + (three*sqrtpi/four) / T32m &
                             * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) &
-                            * nHats(iSpeciesB)*preFactorJ*(erfs - Psi_Chandra)/(x*x*x)
+                            * nHats(iSpeciesB)*preFactorJ*deflectionFactor
                             
                             !! speciesFactor = 3*sqrtpi/four * nHats(iSpeciesB)* preFactor  &
  !!Commented by AM 2018-01
                             speciesFactor = 3*sqrtpi/four * nHats(iSpeciesB)* preFactorJ  & !!Added by AM 2018-01
                             * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) / T32m
                             
-                            do ix=1,Nx
+                            do ix=ixMin,Nx
                                !Now add the d2dx2 and ddx terms in CE:
                                !CE is diagonal in the species indices, so use iSpeciesA for both indices in CECD:
                                CECDpolJ(iSpeciesA, iSpeciesA, ix, :,itheta,izeta) = CECDpolJ(iSpeciesA, iSpeciesA, ix, :,itheta,izeta) &
@@ -2039,43 +2027,8 @@
                                   else
                                      ! Original scheme for the Rosenbluth potential terms.
                                      
-                                     speciesFactor2 = sqrt(THats(iSpeciesA)*mHats(iSpeciesB) &
-                                     / (THats(iSpeciesB) * mHats(iSpeciesA)))
-                                     
-                                     ! Build M13:
-                                     call interpolationMatrix(NxPotentials, Nx, xPotentials, x*speciesFactor2, &
-                                     xPotentialsInterpolationScheme, potentialsToFInterpolationMatrix, extrapMatrix)
-                                     
-                                     speciesFactor = 3/(2*pi)*nHats(iSpeciesA) &
-                                     * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) &
-                                     / (THats(iSpeciesA) * sqrt(THats(iSpeciesA)*mHats(ispeciesA))) &
-                                     * THats(iSpeciesB)*mHats(iSpeciesA)/(THats(iSpeciesA)*mHats(iSpeciesB))
-                                     
-                                     tempMatrix = matmul(potentialsToFInterpolationMatrix, d2dx2Potentials)
-                                     do i=1,Nx
-                                        !M13(i, :) = speciesFactor*expx2(i)*x2(i)*tempMatrix(i,:)
-                                        M13(i, :) = speciesFactor*expx2(i) * (x2(i)*tempMatrix(i,:) &
-                                        + THats(ispeciesB)*mHats(ispeciesA)/(THats(ispeciesA)*mHats(ispeciesB)) &
-                                        *(L+1)*(L+2)*(maxxPotentials ** (L+1)) * (xb(i) ** (-L-1))*extrapMatrix(i,:))
-                                     end do
-                                     
-                                     temp = 1-mHats(iSpeciesA)/mHats(iSpeciesB)
-                                     do i=1,NxPotentials
-                                        tempMatrix2(i,:) = temp*xPotentials(i)*ddxPotentials(i,:)
-                                        tempMatrix2(i,i) = tempMatrix2(i,i) + one
-                                     end do
-                                     tempMatrix = matmul(potentialsToFInterpolationMatrix, tempMatrix2)
-                                     do i=1,Nx
-                                        !M12(i,:) = -speciesFactor*expx2(i)*tempMatrix(i,:)
-                                        M12(i,:) = -speciesFactor*expx2(i) * ( tempMatrix(i,:) &
-                                        +( -((maxxPotentials/xb(i)) ** (L+1)) &
-                                        * ((L+1)*(1-mHats(ispeciesA)/mHats(ispeciesB)) - 1) &
-                                        -THats(ispeciesB)*mHats(ispeciesA)/(THats(ispeciesA)*mHats(ispeciesB))&
-                                        *((L+1)*(L+2)/(2*L-1) * (maxxPotentials**(L+3))*(xb(i) ** (-L-1)) &
-                                        -L*(L-1)/(2*L-1) * (maxxPotentials ** (L+1))*(xb(i)**(-L+1)))) &
-                                        *extrapMatrix(i,:))
-                                     end do
-                                     
+                                     call buildPotentialMatrices()
+
                                      ! Possibly add Dirichlet boundary condition for potentials at x=0:
                                      if (L /= 0) then
                                         M12(:,1) = 0
@@ -2156,7 +2109,7 @@
                                   rowIndex=getIndex(iSpeciesA,ix_row,L+1,itheta,izeta,BLOCK_F)
                                   do ix_col = max(ixMinCol,min_x_for_L(L)),Nx
                                      colIndex=getIndex(iSpeciesB,ix_col,L+1,itheta,izeta,BLOCK_F)
-                                     call MatSetValueSparse(matrix, rowIndex, colIndex, &
+                                     call MatSetSpeedValue(matrix, rowIndex, colIndex, &
  
 !!                                     call MatSetValue(matrix, rowIndex, colIndex, & 
                                      -nu_n*CHat(ix_row,ix_col), ADD_VALUES, ierr)
@@ -2266,17 +2219,7 @@
                    / (THats(iSpeciesB) * mHats(iSpeciesA)))
                    xb =  x * speciesFactor
                    expxb2 = exp(-xb*xb)
-                   do ix=1,Nx
-                      ! erf is vectorized in gfortran but not pathscale
-                      temp1 = xb(ix)
-#ifdef USE_GSL_ERF
-                      call erf(temp1, temp2)
-#else
-                      temp2 = erf(temp1)
-#endif
-                      erfs(ix) = temp2
-                   end do
-                   Psi_Chandra = (erfs - 2/sqrtpi * xb * expxb2) / (2*xb*xb)
+                   call buildDeflectionFactor()
                    
                    T32m = THats(iSpeciesA) * sqrt(THats(iSpeciesA)*mHats(ispeciesA))
                    
@@ -2284,15 +2227,14 @@
                    nuDHat(iSpeciesA, :) =  nuDHat(iSpeciesA, :) &
                    + (three*sqrtpi/four) / T32m &
                    * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) &
-                   * nHats(iSpeciesB)*(erfs - Psi_Chandra)/(x*x*x)
+                   * nHats(iSpeciesB)*deflectionFactor
                    
                    ! Given a vector of function values on the species-B grid, multiply the vector
                    ! by this interpolation matrix to obtain its values on the species-A grid:
                    if (iSpeciesA /= iSpeciesB) then
                       select case (xGridScheme)
                       case (1,2,5,6)
-                         call polynomialInterpolationMatrix(Nx, Nx, x, xb, expx2*(x**xGrid_k), &
-                         expxb2*(xb**xGrid_k), fToFInterpolationMatrix)
+                         call polynomialInterpolationMatrix(Nx, Nx, x, xb, expx2, expxb2, fToFInterpolationMatrix)
                       case (3,4)
                          allocate(tempExtrapMatrix(Nx, Nx+1))
                          allocate(fToFInterpolationMatrix_plus1(Nx, Nx+1))
@@ -2344,7 +2286,7 @@
                    speciesFactor = 3*sqrtpi/four * nHats(iSpeciesB)  &
                    * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) / T32m
                    
-                   do ix=1,Nx
+                   do ix=ixMin,Nx
                       !Now add the d2dx2 and ddx terms in CE:
                       !CE is diagonal in the species indices, so use iSpeciesA for both indices in CECD:
                       CECD(iSpeciesA, iSpeciesA, ix, :) = CECD(iSpeciesA, iSpeciesA, ix, :) &
@@ -2405,43 +2347,8 @@
                             else
                                ! Original scheme for the Rosenbluth potential terms.
                                
-                               speciesFactor2 = sqrt(THats(iSpeciesA)*mHats(iSpeciesB) &
-                               / (THats(iSpeciesB) * mHats(iSpeciesA)))
-                               
-                               ! Build M13:
-                               call interpolationMatrix(NxPotentials, Nx, xPotentials, x*speciesFactor2, &
-                               xPotentialsInterpolationScheme, potentialsToFInterpolationMatrix, extrapMatrix)
-                               
-                               speciesFactor = 3/(2*pi)*nHats(iSpeciesA) &
-                               * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) &
-                               / (THats(iSpeciesA) * sqrt(THats(iSpeciesA)*mHats(ispeciesA))) &
-                               * THats(iSpeciesB)*mHats(iSpeciesA)/(THats(iSpeciesA)*mHats(iSpeciesB))
-                               
-                               tempMatrix = matmul(potentialsToFInterpolationMatrix, d2dx2Potentials)
-                               do i=1,Nx
-                                  !M13(i, :) = speciesFactor*expx2(i)*x2(i)*tempMatrix(i,:)
-                                  M13(i, :) = speciesFactor*expx2(i) * (x2(i)*tempMatrix(i,:) &
-                                  + THats(ispeciesB)*mHats(ispeciesA)/(THats(ispeciesA)*mHats(ispeciesB)) &
-                                  *(L+1)*(L+2)*(maxxPotentials ** (L+1)) * (xb(i) ** (-L-1))*extrapMatrix(i,:))
-                               end do
-                               
-                               temp = 1-mHats(iSpeciesA)/mHats(iSpeciesB)
-                               do i=1,NxPotentials
-                                  tempMatrix2(i,:) = temp*xPotentials(i)*ddxPotentials(i,:)
-                                  tempMatrix2(i,i) = tempMatrix2(i,i) + one
-                               end do
-                               tempMatrix = matmul(potentialsToFInterpolationMatrix, tempMatrix2)
-                               do i=1,Nx
-                                  !M12(i,:) = -speciesFactor*expx2(i)*tempMatrix(i,:)
-                                  M12(i,:) = -speciesFactor*expx2(i) * ( tempMatrix(i,:) &
-                                  +( -((maxxPotentials/xb(i)) ** (L+1)) &
-                                  * ((L+1)*(1-mHats(ispeciesA)/mHats(ispeciesB)) - 1) &
-                                  -THats(ispeciesB)*mHats(ispeciesA)/(THats(ispeciesA)*mHats(ispeciesB))&
-                                  *((L+1)*(L+2)/(2*L-1) * (maxxPotentials**(L+3))*(xb(i) ** (-L-1)) &
-                                  -L*(L-1)/(2*L-1) * (maxxPotentials ** (L+1))*(xb(i)**(-L+1)))) &
-                                  *extrapMatrix(i,:))
-                               end do
-                               
+                               call buildPotentialMatrices()
+
                                ! Possibly add Dirichlet boundary condition for potentials at x=0:
                                if (L /= 0) then
                                   M12(:,1) = 0
@@ -2518,7 +2425,7 @@
                                   !do ix_col = ixMinCol,Nx
                                   do ix_col = max(ixMinCol,min_x_for_L(L)),Nx
                                      colIndex=getIndex(iSpeciesB,ix_col,L+1,itheta,izeta,BLOCK_F)
-                                     call MatSetValueSparse(matrix, rowIndex, colIndex, &
+                                     call MatSetSpeedValue(matrix, rowIndex, colIndex, &
                                      -nu_n*CHat(ix_row,ix_col), ADD_VALUES, ierr)
                                   end do
                                end do
@@ -2661,17 +2568,7 @@
                    / (THats(iSpeciesB) * mHats(iSpeciesA)))
                    xb =  x * speciesFactor
                    expxb2 = exp(-xb*xb)
-                   do ix=1,Nx
-                      ! erf is vectorized in gfortran but not pathscale
-                      temp1 = xb(ix)
-#ifdef USE_GSL_ERF
-                      call erf(temp1, temp2)
-#else
-                      temp2 = erf(temp1)
-#endif
-                      erfs(ix) = temp2
-                   end do
-                   Psi_Chandra = (erfs - 2/sqrtpi * xb * expxb2) / (2*xb*xb)
+                   call buildDeflectionFactor()
                    
                    T32m = THats(iSpeciesA) * sqrt(THats(iSpeciesA)*mHats(ispeciesA))
                    
@@ -2693,7 +2590,7 @@
                          nuDHatpol(iSpeciesA, :,itheta,izeta) = nuDHatpol(iSpeciesA, :,itheta,izeta) & !!Added by AM 2018-01
                               + (three*sqrtpi/four) / T32m & !!Added by AM 2018-01
                               * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) & !!Added by AM 2018-01
-                              * nHats(iSpeciesB)*preFactor*(erfs - Psi_Chandra)/(x*x*x) !!Added by AM 2018-01
+                              * nHats(iSpeciesB)*preFactor*deflectionFactor !!Added by AM 2018-01
 
                          ! Generate preFactorJ for nHats(iSpeciesB) terms
                          preFactorJ = (-Zs(iSpeciesB)*alpha/Thats(iSpeciesB)) & !!Added by AM 2018-01
@@ -2702,7 +2599,7 @@
                          nuDHatpolJ(iSpeciesA, :,itheta,izeta) = nuDHatpolJ(iSpeciesA, :,itheta,izeta) & !!Added by AM 2018-01
                               + (three*sqrtpi/four) / T32m & !!Added by AM 2018-01
                               * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) & !!Added by AM 2018-01
-                              * nHats(iSpeciesB)*preFactorJ*(erfs - Psi_Chandra)/(x*x*x) !!Added by AM 2018-01
+                              * nHats(iSpeciesB)*preFactorJ*deflectionFactor !!Added by AM 2018-01
                       end do !!Added by AM 2018-01
                    end do !!Added by AM 2018-01
 
@@ -2791,17 +2688,7 @@
                    / (THats(iSpeciesB) * mHats(iSpeciesA)))
                    xb =  x * speciesFactor
                    expxb2 = exp(-xb*xb)
-                   do ix=1,Nx
-                      ! erf is vectorized in gfortran but not pathscale
-                      temp1 = xb(ix)
-#ifdef USE_GSL_ERF
-                      call erf(temp1, temp2)
-#else
-                      temp2 = erf(temp1)
-#endif
-                      erfs(ix) = temp2
-                   end do
-                   Psi_Chandra = (erfs - 2/sqrtpi * xb * expxb2) / (2*xb*xb)
+                   call buildDeflectionFactor()
                    
                    T32m = THats(iSpeciesA) * sqrt(THats(iSpeciesA)*mHats(ispeciesA))
                    
@@ -2809,7 +2696,7 @@
                    nuDHat(iSpeciesA, :) =  nuDHat(iSpeciesA, :) &
                    + (three*sqrtpi/four) / T32m &
                    * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) &
-                   * nHats(iSpeciesB)*(erfs - Psi_Chandra)/(x*x*x)
+                   * nHats(iSpeciesB)*deflectionFactor
                    
                 end do
                 
@@ -2889,7 +2776,7 @@
                 rowIndex = getIndex(ispecies,ix_row,L+1,itheta,izeta,BLOCK_F)
                 do ix_col = 1,Nx
                    colIndex = getIndex(ispecies,ix_col,L+1,itheta,izeta,BLOCK_F)
-                   call MatSetValueSparse(matrix, rowIndex, colIndex, ddxToUse(ix_row,ix_col), ADD_VALUES, ierr)
+                   call MatSetSpeedValue(matrix, rowIndex, colIndex, ddxToUse(ix_row,ix_col), ADD_VALUES, ierr)
                 end do
              end do
           end do
@@ -2946,10 +2833,10 @@
                       rowIndex = getIndex(ispecies, ix, L+1, itheta, izeta, BLOCK_F)
                       
                       colIndex = getIndex(ispecies, 1, 1, 1, 1, BLOCK_DENSITY_CONSTRAINT)
-                      call MatSetValueSparse(matrix, rowIndex, colIndex, xPartOfSource1, ADD_VALUES, ierr)
+                      call MatSetSpeedValue(matrix, rowIndex, colIndex, xPartOfSource1, ADD_VALUES, ierr)
                       
                       colIndex = getIndex(ispecies, 1, 1, 1, 1, BLOCK_PRESSURE_CONSTRAINT)
-                      call MatSetValueSparse(matrix, rowIndex, colIndex, xPartOfSource2, ADD_VALUES, ierr)
+                      call MatSetSpeedValue(matrix, rowIndex, colIndex, xPartOfSource2, ADD_VALUES, ierr)
                    end do
                 end do
              end do
@@ -3219,6 +3106,69 @@
        call VecScatterDestroy(vecScatterContext, ierr)
        call VecDestroy(vecOnEveryProc, ierr)
     end if
+
+  contains
+
+    subroutine buildDeflectionFactor()
+      integer :: k
+      PetscScalar :: y, y2, e
+      ! At x=0 the kinetic equation is replaced by a regularity condition.
+      ! Omit only this row, never the L=0 source column.
+      deflectionFactor = zero
+      Psi_Chandra = zero
+      erfs = zero
+      do k=ixMin,Nx
+         y = xb(k)
+         y2 = y*y
+#ifdef USE_GSL_ERF
+         call erf(y,e)
+#else
+         e = erf(y)
+#endif
+         erfs(k) = e
+         if (y2 < 1.d-4) then
+            ! Avoid subtracting O(y) terms for the O(y**3) numerator.
+            Psi_Chandra(k) = two*y/sqrtpi*(one/three + y2*(-one/5 + y2*(one/14 - y2/54)))
+         else
+            Psi_Chandra(k) = (e - two/sqrtpi * y * expxb2(k)) / (two*y2)
+         end if
+         deflectionFactor(k) = (e - Psi_Chandra(k))/(x(k)*x(k)*x(k))
+      end do
+    end subroutine buildDeflectionFactor
+
+    subroutine buildPotentialMatrices()
+      ! Same potential response with or without a Phi1-dependent prefactor.
+      integer :: k
+      PetscScalar :: coeff, ratio, massTerm, tail
+      call interpolationMatrix(NxPotentials, Nx, xPotentials, xb, &
+           xPotentialsInterpolationScheme, potentialsToFInterpolationMatrix, extrapMatrix)
+      ratio = THats(iSpeciesB)*mHats(iSpeciesA)/(THats(iSpeciesA)*mHats(iSpeciesB))
+      coeff = 3/(2*pi)*nHats(iSpeciesA) &
+           * Zs(iSpeciesA)*Zs(iSpeciesA)*Zs(iSpeciesB)*Zs(iSpeciesB) &
+           / (THats(iSpeciesA)*sqrt(THats(iSpeciesA)*mHats(iSpeciesA))) * ratio
+      massTerm = one-mHats(iSpeciesA)/mHats(iSpeciesB)
+
+      tempMatrix = matmul(potentialsToFInterpolationMatrix, d2dx2Potentials)
+      do k=1,Nx
+         M13(k,:) = coeff*expx2(k)*(x2(k)*tempMatrix(k,:))
+      end do
+      do k=1,NxPotentials
+         tempMatrix2(k,:) = massTerm*xPotentials(k)*ddxPotentials(k,:)
+         tempMatrix2(k,k) = tempMatrix2(k,k) + one
+      end do
+      tempMatrix = matmul(potentialsToFInterpolationMatrix, tempMatrix2)
+      do k=1,Nx
+         M12(k,:) = -coeff*expx2(k)*tempMatrix(k,:)
+         ! Only exterior rows use H=A/y**(L+1) and
+         ! G=B/y**(L+1)-A*y**(1-L)/(2*L-1), y=xb.
+         ! Use a real denominator even for L=2 and never divide by y=0.
+         if (extrapMatrix(k,NxPotentials) == zero) cycle
+         tail = coeff*expx2(k)*(maxxPotentials/xb(k))**(L+1)
+         M13(k,NxPotentials) = tail*ratio*(L+1)*(L+2)
+         M12(k,NxPotentials) = tail*((L+1)*massTerm - one + &
+              ((L+1)*(L+2)*ratio*maxxPotentials**2-L*(L-1)*x2(k))/(two*L-one))
+      end do
+    end subroutine buildPotentialMatrices
 
   end subroutine populateMatrix
 

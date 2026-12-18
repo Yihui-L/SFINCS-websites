@@ -668,7 +668,7 @@
                stuffToAdd = two*(3*L*L+3*L-2)/((two*L+3)*(2*L-1))*factor*geometricFactor
                do ix_col=max(ixMinCol,min_x_for_L(L)),Nx
                   do ix_row=max(ixMin,min_x_for_L(L)),Nx
-                     call MatSetValueSparse(dMatrixdLambda, rowIndices(ix_row), colIndices(ix_col), &
+                     call MatSetSpeedValue(dMatrixdLambda, rowIndices(ix_row), colIndices(ix_col), &
                           stuffToAdd*xPartOfXDot(ix_row,ix_col), ADD_VALUES, ierr)
                   end do
                end do
@@ -680,7 +680,7 @@
                    do ix_col=max(merge(1,ixMin,ell==0),min_x_for_L(ell)),Nx
                       colIndex=getIndex(ispecies,ix_col,ell+1,itheta,izeta,BLOCK_F)
                       do ix_row=max(ixMin,min_x_for_L(L)),Nx
-                         call MatSetValueSparse(dMatrixdLambda, rowIndices(ix_row), colIndex, &
+                         call MatSetSpeedValue(dMatrixdLambda, rowIndices(ix_row), colIndex, &
                               stuffToAdd*xPartOfXDot(ix_row,ix_col), ADD_VALUES, ierr)
                       end do
                    end do
@@ -693,7 +693,7 @@
                    do ix_col=max(merge(1,ixMin,ell==0),min_x_for_L(ell)),Nx
                       colIndex=getIndex(ispecies,ix_col,ell+1,itheta,izeta,BLOCK_F)
                       do ix_row=max(ixMin,min_x_for_L(L)),Nx
-                         call MatSetValueSparse(dMatrixdLambda, rowIndices(ix_row), colIndex, &
+                         call MatSetSpeedValue(dMatrixdLambda, rowIndices(ix_row), colIndex, &
                               stuffToAdd*xPartOfXDot(ix_row,ix_col), ADD_VALUES, ierr)
                       end do
                    end do

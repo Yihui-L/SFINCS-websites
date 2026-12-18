@@ -18,11 +18,11 @@
 <path d="M432.00 238v6" stroke="#66798b"/><text x="432.00" y="263" text-anchor="middle">8</text>
 <text x="256" y="286" text-anchor="middle">N<tspan dy="4" font-size="13">x</tspan></text>
 <path d="M72 46h25" stroke="#145884" stroke-width="2.5"/><text x="105" y="51">Electric field</text>
-<polyline points="80.00,197.95 138.67,77.54 197.33,162.57 256.00,92.01 314.67,215.95 432.00,215.96" fill="none" stroke="#145884" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="80.00,197.95 138.67,77.54 197.33,162.57 256.00,91.92 314.67,215.95 432.00,215.96" fill="none" stroke="#145884" stroke-width="2.5" stroke-linejoin="round"/>
 <circle cx="80.00" cy="197.95" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
 <circle cx="138.67" cy="77.54" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
 <circle cx="197.33" cy="162.57" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
-<circle cx="256.00" cy="92.01" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="256.00" cy="91.92" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
 <circle cx="314.67" cy="215.95" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
 <circle cx="432.00" cy="215.96" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
 </g></svg>

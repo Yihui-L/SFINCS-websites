@@ -40,14 +40,14 @@ contains
 
   function weight(x)
 
-    use xGrid, only: xGrid_k
-
     implicit none
 
     PetscScalar, intent(in) :: x
     PetscScalar :: weight
 
-    weight = exp(-x*x)*(x ** xGrid_k)
+    ! The orthogonality measure uses x**k exp(-x**2), but f=P(x) exp(-x**2).
+    ! Use the same envelope as the Rosenbluth modal projection in xGrid.F90.
+    weight = exp(-x*x)
 
   end function weight
 
@@ -55,20 +55,12 @@ contains
 
   function dweightdxOverWeight(x)
 
-    use xGrid, only: xGrid_k
-
     implicit none
 
     PetscScalar, intent(in) :: x
     PetscScalar :: dweightdxOverWeight
 
-    if (abs(x)<1e-12) then
-       ! Handle possible point at x=0, avoiding divide-by-0:
-       dweightdxOverWeight = 0.0d+0
-    else
-       !dweightdxOverWeight = -2*x
-       dweightdxOverWeight = xGrid_k / x - 2*x
-    end if
+    dweightdxOverWeight = -2*x
 
   end function dweightdxOverWeight
 
@@ -76,20 +68,12 @@ contains
 
   function d2weightdx2OverWeight(x)
 
-    use xGrid, only: xGrid_k
-
     implicit none
 
     PetscScalar, intent(in) :: x
     PetscScalar :: d2weightdx2OverWeight
 
-    if (abs(x)<1e-12) then
-       ! Handle possible point at x=0, avoiding divide-by-0:
-       d2weightdx2OverWeight = -2.0d+0
-    else
-       !d2weightdx2OverWeight = -2 + 4*x*x
-       d2weightdx2OverWeight = xGrid_k*(xGrid_k-1)/(x*x)-2*(2*xGrid_k+1)+4*x*x
-    end if
+    d2weightdx2OverWeight = -2 + 4*x*x
 
   end function d2weightdx2OverWeight
 

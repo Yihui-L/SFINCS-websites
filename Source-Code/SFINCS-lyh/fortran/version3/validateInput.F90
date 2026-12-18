@@ -724,6 +724,9 @@ subroutine validateInput()
      error stop 1
   end if
 
+  ! The drive and diagnostics address the L=0,1,2 unknowns directly.
+  if (Nxi_for_x_option == 0 .and. Nxi < 3) error stop "Fixed Legendre truncation requires the L=2 drive mode"
+
   if (Nxi < 4 .and. masterProc) then
      print *,line
      print *,line
@@ -859,9 +862,9 @@ subroutine validateInput()
      print *,line
   end if
 
-  if (solverTolerance < 0) then
+  if (.not. ieee_is_finite(solverTolerance) .or. solverTolerance < 0 .or. solverTolerance >= 1) then
      if (masterProc) then
-        print *,"Error! solverTolerance must be positive."
+        print *,"Error! solverTolerance must be finite and in [0,1)."
      end if
      error stop 1
   end if
@@ -1042,6 +1045,15 @@ subroutine validateInput()
      error stop 1
   end if
   
+  if (RHSMode /= 3 .and. Nx < 2 .and. (xDotDerivativeScheme == 11 .or. xDotDerivativeScheme == -2)) &
+       error stop "The selected xDotDerivativeScheme requires at least two speed nodes"
+
+  if (RHSMode /= 3 .and. (xGridScheme == 1 .or. xGridScheme == 5)) then
+     ! The quadrature weight x**k exp(-x**2) must be integrable at zero.
+     if (.not. ieee_is_finite(xGrid_k)) error stop "xGrid_k must be finite"
+     if (xGrid_k <= -1) error stop "xGrid_k must be greater than -1"
+  end if
+
   if (xDotDerivativeScheme<-2) then
      if (masterProc) then
         !!print *,"Error! xGridScheme cannot be less than -2."

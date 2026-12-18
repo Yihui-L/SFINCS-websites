@@ -6,7 +6,7 @@ program matrix_audit
  use globalVariables
  use radialCoordinates, only: setInputRadialCoordinate
  use indices
- use export_f, only: map_xi_to_export_f_xi
+ use export_f, only: map_xi_to_export_f_xi, map_x_to_export_f_x, export_f_x, N_export_f_x
  use ieee_arithmetic
  implicit none
  Vec :: u, probe, rp, rm, deriv, aux
@@ -29,6 +29,9 @@ program matrix_audit
  passed=.true.
  if (size(map_xi_to_export_f_xi,2)<maxval(Nxi_for_x)) error stop 'Legendre map too small'
  print *, 'AUDIT max retained modes, reference =',maxval(Nxi_for_x),Nxi
+ call check('Maxwellian first derivative',maxval(abs(matmul(ddx,expx2)+two*x*expx2)),1.d-9)
+ call check('Maxwellian second derivative',maxval(abs(matmul(d2dx2,expx2)-(four*x*x-two)*expx2)),1.d-8)
+ call check('Maxwellian export',maxval(abs(matmul(map_x_to_export_f_x,expx2)-exp(-export_f_x(1:N_export_f_x)**2))),1.d-9)
  if (xDotDerivativeScheme==-1) then
     largest=max(maxval(abs(matmul(ddx_xDot_plus,expx2)+2*x*expx2)),maxval(abs(matmul(ddx_xDot_minus,expx2)+2*x*expx2)))
     call check('one-sided Maxwellian derivative',largest,1.d-9)
@@ -82,7 +85,11 @@ program matrix_audit
     end do
     call VecRestoreArray(rp,values,err)
  end if
- if (includePhi1) then
+ if (xGridScheme == 1 .or. xGridScheme == 2) then
+    call check_potential_tail()
+ else if (.not. includePhi1 .and. Nx >= 18) then
+    call check_speed_block()
+ else if (includePhi1) then
     call VecSet(probe,zero,err)
     do t=1,Ntheta
        do z=1,Nzeta
@@ -181,6 +188,89 @@ program matrix_audit
  if (.not. passed) error stop 'discrete check failed'
  print *, 'AUDIT PASS'
 contains
+ subroutine check_potential_tail()
+   ! Collision block from species 2 to 1. With f_b(y)=y**ell exp(-y**2)
+   ! the exterior multipole moments give H=A*y**(-ell-1) and
+   ! G=H*(1/2-y**2/(2*ell-1)), up to exponentially small tails.
+   integer :: ell,jx,idx
+   PetscScalar :: mr,ratio,prefac,y,multipole,hval,hprime,gsecond,exact,peak,maxerr
+   mr = mHats(1)/mHats(2)
+   ratio = mr*THats(2)/THats(1)
+   prefac = three*nHats(1)*(Zs(1)*Zs(2))**2/(THats(1)*sqrt(THats(1)*mHats(1)))
+   call VecSet(aux,zero,err)
+   call preallocateMatrix(jac,1)
+   call populateMatrix(jac,1,aux)
+   do ell=2,3
+      call VecSet(probe,zero,err)
+      do jx=1,Nx
+         idx=getIndex(2,jx,ell+1,1,1,BLOCK_F)
+         value=x(jx)**ell*expx2(jx)
+         call VecSetValue(probe,idx,value,INSERT_VALUES,err)
+      end do
+      call VecAssemblyBegin(probe,err)
+      call VecAssemblyEnd(probe,err)
+      call MatMult(jac,probe,deriv,err)
+      call VecGetArray(deriv,values,err)
+      multipole = two*pi*gamma(ell+1.5d0)/(two*ell+one)
+      peak=zero
+      maxerr=zero
+      do jx=1,Nx
+         y=x(jx)/sqrt(ratio)
+         if (y<=maxxPotentials) cycle
+         hval=multipole/y**(ell+1)
+         hprime=-(ell+1)*hval/y
+         gsecond=hval*((ell+1)*(ell+2)/(two*y*y)-ell*(ell-1)/(two*ell-one))
+         exact=-nu_n*prefac*expx2(jx)*(mr*y**ell*exp(-y*y) + &
+                 ratio/(two*pi)*(-hval-(one-mr)*y*hprime+x(jx)**2*gsecond))
+         idx=getIndex(1,jx,ell+1,1,1,BLOCK_F)
+         peak=max(peak,abs(exact))
+         if (.not.ieee_is_finite(values(idx+1))) error stop 'nonfinite Rosenbluth response'
+         maxerr=max(maxerr,abs(values(idx+1)-exact))
+      end do
+      call VecRestoreArray(deriv,values,err)
+      if (peak<1.d-16) error stop 'no exterior Rosenbluth response'
+      write(name,'(A,I1)') 'Rosenbluth exterior L=',ell
+      call check(name,maxerr/peak,5.d-4)
+   end do
+   call MatDestroy(jac,err)
+ end subroutine
+ subroutine check_speed_block()
+   PetscScalar :: interp(Nx,Nx), scale(Ntheta,Nzeta), f(Nx)
+   integer :: jx, point(2), it, iz, idx, ipass
+   call polynomialInterpolationMatrix(Nx,Nx,x,x,expx2,expx2,interp)
+   do jx=1,Nx
+      interp(jx,jx) = interp(jx,jx)-one
+   end do
+   call check('speed nodal identity',maxval(abs(interp)),1.d-14)
+   ! Only x-dot connects L=0 to L=2 for this linear magneticDriftScheme=0 test.
+   ! Apply that block twice, canceling its scalar geometric prefactor.
+   scale = -alpha*Delta*dPhiHatdpsiHat*DHat/(6.d0*BHat**3)*(IHat*dBHatdzeta-GHat*dBHatdtheta)
+   point=maxloc(abs(scale))
+   it=point(1)
+   iz=point(2)
+   if (abs(scale(it,iz)) < 1.d-12) error stop 'unexcited speed test'
+   call preallocateMatrix(jac,1)
+   call populateMatrix(jac,1,u)
+   f=expx2
+   do ipass=1,2
+      call VecSet(probe,zero,err)
+      do jx=1,Nx
+         idx=getIndex(1,jx,1,it,iz,BLOCK_F)
+         call VecSetValue(probe,idx,f(jx),INSERT_VALUES,err)
+      end do
+      call VecAssemblyBegin(probe,err)
+      call VecAssemblyEnd(probe,err)
+      call MatMult(jac,probe,deriv,err)
+      call VecGetArray(deriv,values,err)
+      do jx=1,Nx
+         idx=getIndex(1,jx,3,it,iz,BLOCK_F)
+         f(jx)=values(idx+1)/scale(it,iz)
+      end do
+      call VecRestoreArray(deriv,values,err)
+   end do
+   call MatDestroy(jac,err)
+   call check('assembled (x d/dx)^2 Maxwellian',maxval(abs(f-four*x*x*(x*x-one)*expx2)),1.d-9)
+ end subroutine
  subroutine check(label,metric,limit)
  character(*),intent(in) :: label
  PetscReal,intent(in) :: metric,limit

@@ -206,6 +206,7 @@
     use writeHDF5Output
     use export_f
     use classicalTransport
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, ieee_is_finite
 
     implicit none
 
@@ -227,6 +228,7 @@
     PetscScalar :: momentumFluxFactor_vm, momentumFluxFactor_vE
     PetscScalar :: heatFluxFactor_vm, heatFluxFactor_vE
     PetscScalar :: NTVFactor
+    logical :: haveNTV
     PetscScalar, dimension(:), allocatable :: densityIntegralWeights
     PetscScalar, dimension(:), allocatable :: flowIntegralWeights
     PetscScalar, dimension(:), allocatable :: pressureIntegralWeights
@@ -253,6 +255,7 @@
 
     ! Calculate the classical transport:
     call calculateClassicalFlux(.true.,classicalParticleFlux_psiHat,classicalHeatFlux_psiHat)
+    haveNTV = all(ieee_is_finite(NTVKernel)) .and. maxval(Nxi_for_x)>=3
 
     ! The solution vector contains the departure from a Maxwellian, not the "full f" distribution function.
     ! Form the full f:
@@ -349,7 +352,11 @@
        heatFlux_vm_psiHat=0
        heatFlux_vE0_psiHat=0
        heatFlux_vE_psiHat=0
-       NTV=0 
+       NTV=0
+       if (.not. haveNTV) then
+          NTV = ieee_value(one,ieee_quiet_nan)
+          NTVBeforeSurfaceIntegral = ieee_value(one,ieee_quiet_nan)
+       end if
        jHat=0
 
        particleFlux_vm_psiHat_vs_x=0
@@ -417,7 +424,8 @@
           particleFluxFactor_vm = pi*Delta*THat*THat*sqrtTHat/(Zs(ispecies)*VPrimeHat*mHat*sqrtMHat)
           particleFluxFactor_vE = 2*alpha*pi*Delta*THat*sqrtTHat/(VPrimeHat*mHat*sqrtMHat)
           momentumFluxFactor_vm = pi*Delta*THat*THat*THat/(Zs(ispecies)*VPrimeHat*mHat)
-          momentumFluxFactor_vE = 2*alpha*pi*Delta*THat*THat/(VPrimeHat*mHat)
+          ! mHat*BHat*flow times the E x B velocity (alpha*Delta/2).
+          momentumFluxFactor_vE = alpha*pi*Delta*THat*THat/(VPrimeHat*mHat)
           heatFluxFactor_vm = pi*Delta*THat*THat*THat*sqrtTHat/(2*Zs(ispecies)*VPrimeHat*mHat*sqrtMHat)
           heatFluxFactor_vE = 2*alpha*pi*Delta*THat*THat*sqrtTHat/(2*VPrimeHat*mHat*sqrtMHat)
 
@@ -571,7 +579,7 @@
                         + (factor+factor2) * (four/15) * heatFluxFactor_vm &
                         * xWeights(ix)*heatFluxIntegralWeights_vm(ix)*solutionWithFullFArray(index)
 
-                   NTVBeforeSurfaceIntegral(ispecies,itheta,izeta) &
+                   if (haveNTV) NTVBeforeSurfaceIntegral(ispecies,itheta,izeta) &
                         = NTVBeforeSurfaceIntegral(ispecies,itheta,izeta) &
                         + NTVFactor * NTVKernel(itheta,izeta)&
                         * xWeights(ix)*NTVIntegralWeights(ix)*solutionWithDeltaFArray(index)
@@ -660,7 +668,7 @@
              heatFlux_vE_psiHat(ispecies) = heatFlux_vE_psiHat(ispecies) + zetaWeights(izeta) &
                   * dot_product(thetaWeights, heatFluxBeforeSurfaceIntegral_vE(ispecies,:,izeta))
 
-             NTV(ispecies) = NTV(ispecies) + zetaWeights(izeta) &
+             if (haveNTV) NTV(ispecies) = NTV(ispecies) + zetaWeights(izeta) &
                   * dot_product(thetaWeights, NTVBeforeSurfaceIntegral(ispecies,:,izeta)) 
 
           end do
@@ -913,7 +921,11 @@
           print *,"   max and min Mach #:      ", maxval(MachUsingFSAThermalSpeed(ispecies,:,:)),&
                minval(MachUsingFSAThermalSpeed(ispecies,:,:))
           print *,"   FSAPressurePerturbation: ", FSAPressurePerturbation(ispecies)
-          print *,"   NTV:                     ", NTV(ispecies)
+          if (haveNTV) then
+             print *,"   NTV:                     ", NTV(ispecies)
+          else
+             print *,"   NTV unavailable: requires a finite geometry kernel and the L=2 mode."
+          end if
           print *,"   particleFlux_vm0_psiHat  ", particleFlux_vm0_psiHat(ispecies)
           print *,"   particleFlux_vm_psiHat   ", particleFlux_vm_psiHat(ispecies)
           print *,"   classicalParticleFlux    ", classicalParticleFlux_psiHat(ispecies)

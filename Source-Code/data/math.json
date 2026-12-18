@@ -40,7 +40,6 @@
  "\\Delta\\approx0.0045694": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>&#x00394;</mi><mo>&#x02248;</mo><mn>0.0045694</mn></mrow></math>",
  "\\Phi=\\Phi_0(r)+\\Phi_1(\\theta,\\zeta)": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>&#x003A6;</mi><mo>&#x0003D;</mo><msub><mi>&#x003A6;</mi><mn>0</mn></msub><mo stretchy=\"false\">&#x00028;</mo><mi>r</mi><mo stretchy=\"false\">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>&#x003A6;</mi><mn>1</mn></msub><mo stretchy=\"false\">&#x00028;</mo><mi>&#x003B8;</mi><mo>&#x0002C;</mo><mi>&#x003B6;</mi><mo stretchy=\"false\">&#x00029;</mo></mrow></math>",
  "\\Phi_0'=-E_r": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msubsup><mi>&#x003A6;</mi><mn>0</mn><mi>&#x02032;</mi></msubsup><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi>E</mi><mi>r</mi></msub></mrow></math>",
- "\\Phi_1": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msub><mi>&#x003A6;</mi><mn>1</mn></msub></mrow></math>",
  "\\Psi_t": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msub><mi>&#x003A8;</mi><mi>t</mi></msub></mrow></math>",
  "\\Psi_{t,a}": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><msub><mi>&#x003A8;</mi><mrow><mi>t</mi><mo>&#x0002C;</mo><mi>a</mi></mrow></msub></mrow></math>",
  "\\alpha=1": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mrow><mi>&#x003B1;</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math>",

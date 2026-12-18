@@ -16,19 +16,19 @@
 <path d="M432.00 238v6" stroke="#66798b"/><text x="432.00" y="263" text-anchor="middle">8</text>
 <text x="256" y="286" text-anchor="middle">N<tspan dy="4" font-size="13">x</tspan></text>
 <path d="M72 46h25" stroke="#145884" stroke-width="2.5"/><text x="105" y="51">Hydrogen ions</text>
-<polyline points="80.00,141.20 138.67,114.38 197.33,152.34 256.00,126.40 314.67,221.50 432.00,222.53" fill="none" stroke="#145884" stroke-width="2.5" stroke-linejoin="round"/>
+<polyline points="80.00,141.20 138.67,114.38 197.33,152.34 256.00,126.25 314.67,221.50 432.00,222.54" fill="none" stroke="#145884" stroke-width="2.5" stroke-linejoin="round"/>
 <circle cx="80.00" cy="141.20" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
 <circle cx="138.67" cy="114.38" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
 <circle cx="197.33" cy="152.34" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
-<circle cx="256.00" cy="126.40" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="256.00" cy="126.25" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
 <circle cx="314.67" cy="221.50" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
-<circle cx="432.00" cy="222.53" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
+<circle cx="432.00" cy="222.54" r="4.5" fill="#145884" stroke="#fff" stroke-width="1.2"/>
 <path d="M232 46h25" stroke="#a94d17" stroke-width="2.5" stroke-dasharray="7 4"/><text x="265" y="51">Electrons</text>
-<polyline points="80.00,112.48 138.67,83.03 197.33,125.69 256.00,84.79 314.67,211.82 432.00,213.58" fill="none" stroke="#a94d17" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<polyline points="80.00,112.48 138.67,83.03 197.33,125.69 256.00,84.61 314.67,211.82 432.00,213.58" fill="none" stroke="#a94d17" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
 <rect x="75.50" y="107.98" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
 <rect x="134.17" y="78.53" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
 <rect x="192.83" y="121.19" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
-<rect x="251.50" y="80.29" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
+<rect x="251.50" y="80.11" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
 <rect x="310.17" y="207.32" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
 <rect x="427.50" y="209.08" width="9" height="9" fill="#a94d17" stroke="#fff" stroke-width="1.2"/>
 </g></svg>

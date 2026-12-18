@@ -27,6 +27,8 @@
 <li><a href="./Source-Code/outputs.html">HDF5 输出索引</a></li>
 </ul></section>
 <section><h2><a href="./Source-Code/changes.html">SFINCS-lyh 改动记录</a></h2><ul>
+<li><a href="./Source-Code/changes.html#geometry">磁面几何与径向导数</a></li>
+<li><a href="./Source-Code/changes.html#moments">速度空间与通量诊断</a></li>
 <li><a href="./Source-Code/changes.html#thermal">温度均衡碰撞项</a></li>
 <li><a href="./Source-Code/changes.html#root">求根与电场更新</a></li>
 <li><a href="./Source-Code/changes.html#status">求解状态与输出</a></li>
@@ -43,7 +45,7 @@
 <main id="main" class="document">
 <header class="cover"><h1>SFINCS 新经典输运手册</h1><p>在给定的磁面上，密度和温度梯度如何驱动粒子与能量输运？SFINCS 通过求解各物种的漂移动理学方程，算出跨面通量、平行流和电流。对仿星器，还可以调节径向电场，使净径向电流为零。</p></header>
 <section class="topic" id="guide"><h2>模型、输入与结果<a class="headerlink" href="#guide" aria-label="本节链接">¶</a></h2><dl class="reading-list"><div><dt><a href="./Source-Code/">使用手册</a></dt><dd>从一个磁面的计算流程出发，选择物理模型和求解模式。</dd></div><div><dt><a href="./Source-Code/geometry.html">输入平衡与几何</a></dt><dd>区分 VMEC 的归一化环向磁通与归一化小半径，核对梯度、电场和实际选面。</dd></div><div><dt><a href="./Source-Code/parameters.html">输入参数索引</a></dt><dd>按 namelist 组查变量类型、初始值与适用条件。配合 <a href="./Source-Code/io.html">IPO</a> 准备输入文件。</dd></div><div><dt><a href="./Source-Code/outputs.html">HDF5 输出索引</a></dt><dd>查找 HDF5 数据集和维度，用<a href="./Source-Code/units.html">物理量与单位换算</a>将局部通量转换为穿面粒子数率与功率。</dd></div></dl></section>
-<section class="topic" id="validation"><h2>数值检查与版本<a class="headerlink" href="#validation" aria-label="本节链接">¶</a></h2><dl class="reading-list"><div><dt><a href="./Source-Code/ambipolar.html">双极电场与收敛</a></dt><dd>分开检查每次线性求解、双极电流残差和逐级加密后的物理量变化。</dd></div><div><dt><a href="./Source-Code/changes.html">SFINCS-lyh 改动记录</a></dt><dd>查看一个已报告成功的双极解为何仍可能给出错误通量，以及维护版如何让电场和通量对应同一状态。</dd></div></dl></section>
+<section class="topic" id="validation"><h2>数值检查与版本<a class="headerlink" href="#validation" aria-label="本节链接">¶</a></h2><dl class="reading-list"><div><dt><a href="./Source-Code/ambipolar.html">双极电场与收敛</a></dt><dd>分开检查每次线性求解、双极电流残差和逐级加密后的物理量变化。</dd></div><div><dt><a href="./Source-Code/changes.html">SFINCS-lyh 改动记录</a></dt><dd>核对磁面几何、碰撞算符和通量诊断的修正，了解维护版如何复查线性残差与双极解。</dd></div></dl></section>
 <section class="topic" id="cases"><h2>算例<a class="headerlink" href="#cases" aria-label="本节链接">¶</a></h2><dl class="reading-list"><div><dt><a href="./Ambipolar/">W7-X 双极电场</a></dt><dd>对同一 W7-X 磁面复核电场、归一化电流残差与两种粒子的能量通量。</dd></div></dl></section>
 
 <nav class="reading-order" aria-label="翻页"><a rel="next" href="./Source-Code/">使用手册 →</a></nav>

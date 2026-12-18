@@ -184,7 +184,7 @@
     "name": "helicity_n",
     "type": "integer",
     "default": "10",
-    "description": "螺旋余弦项的环向模数，非零时决定解析模型的场周期数。",
+    "description": "螺旋余弦项的带符号环向模数。符号决定螺旋方向，场周期数取正值。",
     "source": "readInput.F90",
     "line": 32
   },
@@ -229,7 +229,7 @@
     "name": "helicity_antisymm_n",
     "type": "integer",
     "default": "0",
-    "description": "反对称正弦项的环向模数。非零 helicity_n 应整除该值。",
+    "description": "反对称正弦项的带符号环向模数。两项螺旋谐波都存在时，场周期数取两个环向模数绝对值的最大公约数。",
     "source": "readInput.F90",
     "line": 33
   },
@@ -247,7 +247,7 @@
     "name": "min_Bmn_to_load",
     "type": "real",
     "default": "0.0",
-    "description": "读取磁谱的相对幅值阈值。提高阈值会丢弃弱谐波及关联几何量。",
+    "description": "磁谱筛选阈值。VMEC 比较相对 B₀₀ 的幅值，.bc 文件比较场强系数的绝对值。提高阈值可能同时丢弃关联的形状谐波。",
     "source": "readInput.F90",
     "line": 34
   },
@@ -328,7 +328,7 @@
     "name": "VMECRadialOption",
     "type": "integer",
     "default": "1",
-    "description": "VMEC 取面规则。0 插值到目标面，1 取最近半网格面，2 取最近全网格面。",
+    "description": "VMEC 中 0 插值到目标面，1 取最近半网格面，2 取最近全网格面。读取 .bc 时，0 按磁通插值，1 取最近的已存磁面。",
     "source": "readInput.F90",
     "line": 37
   },
@@ -733,7 +733,7 @@
     "name": "includePhi1InCollisionOperator",
     "type": "logical",
     "default": ".false.",
-    "description": "计入 Φ₁ 引起的密度变化对碰撞算子的影响。",
+    "description": "计入自洽 Φ₁ 引起的密度变化对碰撞算子的影响。读入外部 Φ₁ 时须关闭。",
     "source": "readInput.F90",
     "line": 62
   },
@@ -796,7 +796,7 @@
     "name": "externalPhi1Filename",
     "type": "character(len=200)",
     "default": "\"externalPhi1.h5\"",
-    "description": "外部面内电势的 HDF5 文件路径。",
+    "description": "外部面内电势的 HDF5 文件路径。Phi1Hat 的 h5py 轴序为 Nzeta × Ntheta × NIterations，程序读取最后一条记录。",
     "source": "readInput.F90",
     "line": 71
   },
@@ -805,7 +805,7 @@
     "name": "readExternalPhi1",
     "type": "logical",
     "default": ".false.",
-    "description": "从文件读取 Φ₁，跳过自洽求解该电势的步骤。",
+    "description": "启用 includePhi1 时从文件读取 Φ₁，跳过自洽求解。外部角网格与计算网格不同时，按源网格周期作线性插值。",
     "source": "readInput.F90",
     "line": 71
   },
@@ -841,7 +841,7 @@
     "name": "Nxi",
     "type": "integer",
     "default": "16",
-    "description": "分布函数的参考 Legendre 模数个数。选项 3 或最低截断要求可能使实际值更大，见 Nxi_for_x。",
+    "description": "分布函数的参考 Legendre 模数个数。统一截断时至少为 3，以保留二阶驱动。按速率截断时查 Nxi_for_x。",
     "source": "readInput.F90",
     "line": 76
   },
@@ -877,7 +877,7 @@
     "name": "solverTolerance",
     "type": "real",
     "default": "1d-6",
-    "description": "求解器容差。角度与速度离散误差需另做逐级加密检查。",
+    "description": "求解器容差。线性求解还复核未经预条件处理的残差。角度与速度离散误差需另做逐级加密检查。",
     "source": "readInput.F90",
     "line": 80
   },
@@ -985,7 +985,7 @@
     "name": "xGrid_k",
     "type": "real",
     "default": "0",
-    "description": "速率正交多项式权函数 xᵏ exp(−x²) 的指数 k。",
+    "description": "速率正交多项式权函数 xᵏ exp(−x²) 的指数。多速率网格方案 1、5 要求 k 有限且大于 −1，方案 2、6 取 0。分布函数的指数因子仍为 exp(−x²)。",
     "source": "readInput.F90",
     "line": 87
   },

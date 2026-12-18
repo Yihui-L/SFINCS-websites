@@ -45,12 +45,24 @@ contains
     character(len=200) :: lineOfFile
     integer, dimension(4) :: headerIntegers
     PetscScalar, dimension(3) :: headerReals
-    integer :: tag, dummy(1), i
+    integer :: tag, dummy(1), i, remaining, previous
     integer :: status(MPI_STATUS_SIZE)
 
     select case (geometryScheme)
     case (1)
-       NPeriods = max(1, helicity_n)
+       ! Both Fourier sectors must be periodic on the computational domain.
+       ! Retain the nominal period when there is no second toroidal harmonic.
+       NPeriods = abs(helicity_n)
+       if (epsilon_antisymm /= zero .and. helicity_antisymm_n /= 0) then
+          if (epsilon_h == zero) NPeriods = 0
+          remaining = abs(helicity_antisymm_n)
+          do while (remaining > 0)
+             previous = NPeriods
+             NPeriods = remaining
+             remaining = mod(previous,NPeriods)
+          end do
+       end if
+       NPeriods = max(1,NPeriods)
 
     case (2)
        NPeriods = 10
@@ -330,6 +342,43 @@ contains
 
   ! ---------------------------------------------------------------------------------------
           
+  logical function resolvedBoozerMode(m,n,cosineMode)
+    ! m is the poloidal mode, n the toroidal mode per field period.
+    ! A sine with both phases at DC or Nyquist vanishes on every node.
+    integer, intent(in) :: m, n
+    logical, intent(in) :: cosineMode
+    resolvedBoozerMode = abs(m) <= Ntheta/2 .and. abs(n) <= Nzeta/2
+    if (.not. cosineMode .and. (m==0 .or. 2*abs(m)==Ntheta) .and. &
+        (n==0 .or. 2*abs(n)==Nzeta)) resolvedBoozerMode = .false.
+  end function resolvedBoozerMode
+
+  subroutine selectBoozerRadius(surfacesRead, lower, upper, weight, deltaPsi)
+    integer, intent(in) :: surfacesRead
+    PetscScalar, intent(in) :: lower, upper
+    PetscScalar, intent(out) :: weight, deltaPsi
+
+    if (surfacesRead == 1) then
+       ! The isolated surface supplies angular geometry but no radial differences.
+       if (VMECRadialOption == 0 .and. abs(upper-rN_wish) > 1d-10) &
+            error stop "Cannot interpolate one Boozer surface to another radius"
+       rN = upper
+       weight = zero
+       deltaPsi = zero
+       if (masterProc) print *, "Warning: single Boozer surface. Radial derivatives of B, G, I and iota set to zero."
+       return
+    end if
+
+    if (upper <= lower) error stop "Boozer surfaces must have increasing radius"
+    deltaPsi = psiAHat * (upper**2-lower**2)
+    if (VMECRadialOption == 1) then
+       weight = merge(one, zero, abs(lower-rN_wish) < abs(upper-rN_wish))
+       rN = lower*weight + upper*(one-weight)
+    else
+       weight = (upper**2-rN_wish**2)/(upper**2-lower**2)
+       rN = rN_wish
+    end if
+  end subroutine selectBoozerRadius
+
   subroutine computeBHat_Boozer
 
     ! Note that the BHarmonics_amplitudes in this subroutine are normalized by B0, not by BBar!
@@ -372,10 +421,10 @@ contains
     PetscScalar, dimension(4) :: dataNumbers
     PetscScalar, dimension(8) :: data8Numbers
     integer, dimension(2) :: dataIntegers
-    integer :: no_of_modes_old, no_of_modes_new, modeind, numB0s, startn, stopn
+    integer :: no_of_modes_old, no_of_modes_new, modeind, numB0s, startn, stopn, surfacesRead
     PetscScalar :: iota_old, iota_new, GHat_old, GHat_new, IHat_old, IHat_new
     PetscScalar :: pPrimeHat_old, pPrimeHat_new, invFSA_BHat2
-    logical :: end_of_file, proceed, include_mn, nearbyRadiiGiven, nonStelSym
+    logical :: end_of_file, proceed, nearbyRadiiGiven, nonStelSym
     integer, parameter :: max_no_of_modes = 10000
     integer, dimension(max_no_of_modes) :: modesm_old, modesm_new, modesn_old, modesn_new
     PetscScalar, dimension(max_no_of_modes) :: modesb_old, modesb_new, modesR_old, modesR_new
@@ -443,32 +492,14 @@ contains
 
        i = 2
        BHarmonics_l(i) = helicity_l
-       if (helicity_n == 0) then
-          BHarmonics_n(i) = 0
-       else
-          BHarmonics_n(i) = 1
-       end if
+       BHarmonics_n(i) = helicity_n / NPeriods
        BHarmonics_amplitudes(i) = epsilon_h
 
        i = 3
        BHarmonics_parity(i) = .false.
        BHarmonics_l(i) = helicity_antisymm_l
-       if (helicity_n == 0) then
-          BHarmonics_n(i) = helicity_antisymm_n
-       else
-          BHarmonics_n(i) = helicity_antisymm_n / helicity_n
-       end if
+       BHarmonics_n(i) = helicity_antisymm_n / NPeriods
        BHarmonics_amplitudes(i) = epsilon_antisymm
-
-       if (helicity_n == 0) then
-          if (helicity_antisymm_n .ne. 0) then
-             print *,"WARNING: Typically, helicity_antisymm_n should be an integer multiple of helicity_n (possibly zero)."
-          end if
-       else
-          if (mod(helicity_antisymm_n, helicity_n) .ne. 0) then
-             print *,"WARNING: Typically, helicity_antisymm_n should be an integer multiple of helicity_n (possibly zero)."
-          end if
-       end if
 
        dGdpHat = 0 !Not implemented as an input for this case yet, could be put in namelist input if needed
        !rN = -1 !dummy
@@ -624,6 +655,7 @@ contains
           !aHat     = headerReals(2)      !minor radius in meters
 
           end_of_file = .false.
+          surfacesRead = 0
 
           rN_old = 0
           no_of_modes_old = 0
@@ -661,7 +693,9 @@ contains
           !print *,lineOfFile
 
           do 
-             if ((rN_new .ge. rN_wish) .or. end_of_file) exit
+             ! Derivatives at the innermost surface need a real second surface.
+             if ((surfacesRead >= 2 .and. rN_new >= rN_wish) .or. end_of_file) exit
+             surfacesRead = surfacesRead + 1
 
              rN_old = rN_new
              no_of_modes_old = no_of_modes_new
@@ -688,6 +722,7 @@ contains
 
              ! Read the header for the magnetic surface:
              read(unit=fileUnit, iostat=didFileAccessWork, fmt=*) surfHeader
+             if (didFileAccessWork /= 0) error stop "Invalid Boozer surface header"
              !print *,'surfHeader='
              !print *,surfHeader
 
@@ -730,7 +765,7 @@ contains
                       B0_new = dataNumbers(4)
                       R0_new = dataNumbers(1)
                       numB0s = numB0s + 1
-                   else if (abs(dataNumbers(4)) > min_Bmn_to_load) then
+                   else if (abs(dataNumbers(4)) >= min_Bmn_to_load) then
                       modeind = modeind + 1
                       if (modeind > max_no_of_modes) then
                          print *,"The value of max_no_of_modes in geometry.F90 was insufficient."
@@ -761,21 +796,8 @@ contains
           print *,"Successfully read magnetic equilibrium from file ",trim(equilibriumFile)
        end if
 
-       DeltapsiHat = psiAHat * (rN_new*rN_new-rN_old*rN_old)
        nearbyRadiiGiven = .true.
-
-       if (VMECRadialOption == 1) then !Choose the nearest flux surface available
-          if (abs(rN_old - rN_wish) < abs(rN_new - rN_wish)) then
-             RadialWeight = 1.0
-             rN = rN_old
-          else
-             RadialWeight = 0.0
-             rN = rN_new
-          end if
-       else !Linear interpolation in s=rN^2
-          RadialWeight = (rN_new*rN_new-rN_wish*rN_wish) / (rN_new*rN_new-rN_old*rN_old)
-          rN   = rN_wish
-       end if
+       call selectBoozerRadius(surfacesRead, rN_old, rN_new, RadialWeight, DeltapsiHat)
        iota = iota_old*RadialWeight+iota_new*(1.0-RadialWeight)
        GHat = GHat_old*RadialWeight+GHat_new*(1.0-RadialWeight)
        IHat = IHat_old*RadialWeight+IHat_new*(1.0-RadialWeight)
@@ -853,9 +875,11 @@ contains
        DzHarmonics_L = DzHarmonics_L*(-1) !toroidal direction sign switch 
        DzHarmonics_H = DzHarmonics_H*(-1) !toroidal direction sign switch 
        
-       dBHat_sub_zeta_dpsiHat = (GHat_new-GHat_old)/DeltapsiHat
-       dBHat_sub_theta_dpsiHat =(IHat_new-IHat_old)/DeltapsiHat
-       diotadpsiHat= (iota_new-iota_old)/DeltapsiHat
+       if (surfacesRead >= 2) then
+          dBHat_sub_zeta_dpsiHat = (GHat_new-GHat_old)/DeltapsiHat
+          dBHat_sub_theta_dpsiHat = (IHat_new-IHat_old)/DeltapsiHat
+          diotadpsiHat = (iota_new-iota_old)/DeltapsiHat
+       end if
     case (12)
        ! Read Boozer coordinate file in a generalisation of the .bc format used at IPP Greifswald for non-stellarator symmetric equilibria 
 
@@ -882,6 +906,7 @@ contains
           !aHat     = headerReals(2)      !minor radius in meters
 
           end_of_file = .false.
+          surfacesRead = 0
 
           rN_old = 0
           no_of_modes_old = 0
@@ -917,7 +942,9 @@ contains
           read(unit=fileUnit, fmt="(a)", iostat=didFileAccessWork) lineOfFile
 
           do 
-             if ((rN_new .ge. rN_wish) .or. end_of_file) exit
+             ! Derivatives at the innermost surface need a real second surface.
+             if ((surfacesRead >= 2 .and. rN_new >= rN_wish) .or. end_of_file) exit
+             surfacesRead = surfacesRead + 1
 
              rN_old = rN_new
              no_of_modes_old = no_of_modes_new
@@ -939,6 +966,7 @@ contains
              read(unit=fileUnit, fmt="(a)", iostat=didFileAccessWork) lineOfFile
              ! Read the header for the magnetic surface:
              read(unit=fileUnit, iostat=didFileAccessWork, fmt=*) surfHeader
+             if (didFileAccessWork /= 0) error stop "Invalid Boozer surface header"
 
              rN_new = sqrt(surfHeader(1))       ! r/a = sqrt(psi/psi_a)
              iota_new = surfHeader(2)
@@ -969,7 +997,7 @@ contains
                       B0_new = data8Numbers(7)
                       R0_new = data8Numbers(1)
                       numB0s = numB0s + 1
-                   else if (abs(data8Numbers(7)) > min_Bmn_to_load) then
+                   else if (max(abs(data8Numbers(7)),abs(data8Numbers(8))) >= min_Bmn_to_load) then
                       if (modeind + 2 > max_no_of_modes) then
                          print *,"The value of max_no_of_modes in geometry.F90 was insufficient."
                          print *,"Either increase this value and recompile, or else increase min_Bmn_to_load."
@@ -1007,21 +1035,8 @@ contains
           print *,"Successfully read magnetic equilibrium from file ",trim(equilibriumFile)
        end if
 
-       DeltapsiHat = psiAHat * (rN_new*rN_new-rN_old*rN_old)
        nearbyRadiiGiven = .true.
-
-       if (VMECRadialOption == 1) then !Choose the nearest flux surface available
-          if (abs(rN_old - rN_wish) < abs(rN_new - rN_wish)) then
-             RadialWeight = 1.0
-             rN = rN_old
-          else
-             RadialWeight = 0.0
-             rN = rN_new
-          end if
-       else !Linear interpolation in s=rN^2
-          RadialWeight = (rN_new*rN_new-rN_wish*rN_wish) / (rN_new*rN_new-rN_old*rN_old)
-          rN   = rN_wish
-       end if
+       call selectBoozerRadius(surfacesRead, rN_old, rN_new, RadialWeight, DeltapsiHat)
        iota = iota_old*RadialWeight+iota_new*(1.0-RadialWeight)
        GHat = GHat_old*RadialWeight+GHat_new*(1.0-RadialWeight)
        IHat = IHat_old*RadialWeight+IHat_new*(1.0-RadialWeight)
@@ -1090,9 +1105,11 @@ contains
        DzHarmonics_L = DzHarmonics_L*(-1) !toroidal direction sign switch 
        DzHarmonics_H = DzHarmonics_H*(-1) !toroidal direction sign switch 
 
-       dBHat_sub_zeta_dpsiHat = (GHat_new-GHat_old)/DeltapsiHat
-       dBHat_sub_theta_dpsiHat =(IHat_new-IHat_old)/DeltapsiHat
-       diotadpsiHat= (iota_new-iota_old)/DeltapsiHat
+       if (surfacesRead >= 2) then
+          dBHat_sub_zeta_dpsiHat = (GHat_new-GHat_old)/DeltapsiHat
+          dBHat_sub_theta_dpsiHat = (IHat_new-IHat_old)/DeltapsiHat
+          diotadpsiHat = (iota_new-iota_old)/DeltapsiHat
+       end if
     case (13) ! Boozer - for BMNC Stellopt optimization
        nearbyRadiiGiven = .false.
        NHarmonics = count(abs(boozer_bmnc)>zero) + count(abs(boozer_bmns)>0)
@@ -1189,14 +1206,7 @@ contains
 
        do i = 1, NHarmonics
           if (BHarmonics_parity(i)) then   ! The cosine components of BHat
-             include_mn = .false.
-             if ((abs(BHarmonics_n(i))<=int(Nzeta/2.0)).and.(BHarmonics_l(i)<=int(Nzeta/2.0))) then
-                include_mn = .true.
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_l(i), BHarmonics_n(i), .true.)) then
                 do itheta = 1,Ntheta
                    BHat(itheta,:) = BHat(itheta,:) + BHarmonics_amplitudes(i) * &
                         cos(BHarmonics_l(i) * theta(itheta) - NPeriods * BHarmonics_n(i) * zeta)
@@ -1217,19 +1227,7 @@ contains
             end do
         end if
     else  ! The sine components of BHat
-             include_mn=.false.
-             if ((abs(BHarmonics_n(i))<=int(Nzeta/2.0)).and.(BHarmonics_l(i)<=int(Nzeta/2.0))) then
-                include_mn=.true.
-             end if
-             if (BHarmonics_l(i)==0 .or. real(BHarmonics_l(i))==Ntheta/2.0) then
-                if (BHarmonics_n(i)==0 .or. abs(real(BHarmonics_n(i)))==Nzeta/2.0 ) then
-                   include_mn=.false.
-                end if
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_l(i), BHarmonics_n(i), .false.)) then
                 do itheta = 1,Ntheta
                    BHat(itheta,:) = BHat(itheta,:) + BHarmonics_amplitudes(i) * &
                         sin(BHarmonics_l(i) * theta(itheta) - NPeriods * BHarmonics_n(i) * zeta)
@@ -1304,14 +1302,7 @@ contains
        
        do i = 1, NHarmonicsL
           if (BHarmonics_parityL(i)) then   ! The cosine components of BHat
-             include_mn = .false.
-             if ((abs(BHarmonics_nL(i))<=int(Nzeta/2.0)).and.(BHarmonics_lL(i)<=int(Ntheta/2.0))) then
-                include_mn = .true.
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_lL(i), BHarmonics_nL(i), .true.)) then
                 do itheta = 1,Ntheta
                    BHatL(itheta,:) = BHatL(itheta,:) + BHarmonics_amplitudesL(i) * &
                         cos(BHarmonics_lL(i) * theta(itheta) - NPeriods * BHarmonics_nL(i) * zeta)
@@ -1388,19 +1379,7 @@ contains
                 end do
              end if
           else  ! The sine components of BHat
-             include_mn=.false.
-             if ((abs(BHarmonics_nL(i))<=int(Nzeta/2.0)).and.(BHarmonics_lL(i)<=int(Ntheta/2.0))) then
-                include_mn=.true.
-             end if
-             if (BHarmonics_lL(i)==0 .or. real(BHarmonics_lL(i))==Ntheta/2.0) then
-                if (BHarmonics_nL(i)==0 .or. abs(real(BHarmonics_nL(i)))==Nzeta/2.0 ) then
-                   include_mn=.false.
-                end if
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_lL(i), BHarmonics_nL(i), .false.)) then
                 do itheta = 1,Ntheta
                    BHatL(itheta,:) = BHatL(itheta,:) + BHarmonics_amplitudesL(i) * &
                         sin(BHarmonics_lL(i) * theta(itheta) - NPeriods * BHarmonics_nL(i) * zeta)
@@ -1521,14 +1500,7 @@ contains
 
        do i = 1, NHarmonicsH
           if (BHarmonics_parityH(i)) then   ! The cosine components of BHat
-             include_mn = .false.
-             if ((abs(BHarmonics_nH(i))<=int(Nzeta/2.0)).and.(BHarmonics_lH(i)<=int(Ntheta/2.0))) then
-                include_mn = .true.
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_lH(i), BHarmonics_nH(i), .true.)) then
                 do itheta = 1,Ntheta
                    BHatH(itheta,:) = BHatH(itheta,:) + BHarmonics_amplitudesH(i) * &
                         cos(BHarmonics_lH(i) * theta(itheta) - NPeriods * BHarmonics_nH(i) * zeta)
@@ -1606,19 +1578,7 @@ contains
                 end do
              end if
           else  ! The sine components of BHat
-             include_mn=.false.
-             if ((abs(BHarmonics_nH(i))<=int(Nzeta/2.0)).and.(BHarmonics_lH(i)<=int(Ntheta/2.0))) then
-                include_mn=.true.
-             end if
-             if (BHarmonics_lH(i)==0 .or. real(BHarmonics_lH(i))==Ntheta/2.0) then
-                if (BHarmonics_nH(i)==0 .or. abs(real(BHarmonics_nH(i)))==Nzeta/2.0 ) then
-                   include_mn=.false.
-                end if
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_lH(i), BHarmonics_nH(i), .false.)) then
                 do itheta = 1,Ntheta
                    BHatH(itheta,:) = BHatH(itheta,:) + BHarmonics_amplitudesH(i) * &
                         sin(BHarmonics_lH(i) * theta(itheta) - NPeriods * BHarmonics_nH(i) * zeta)
@@ -1692,7 +1652,7 @@ contains
           BHat(itheta,:) = BHatL(itheta,:)*RadialWeight + BHatH(itheta,:)*(1.0-RadialWeight)
           dBHatdtheta(itheta,:) = dBHatdthetaL(itheta,:)*RadialWeight + dBHatdthetaH(itheta,:)*(1.0-RadialWeight)
           dBHatdzeta(itheta,:)  =  dBHatdzetaL(itheta,:)*RadialWeight +  dBHatdzetaH(itheta,:)*(1.0-RadialWeight)
-          dBHatdpsiHat(itheta,:)= (BHatH(itheta,:)-BHatL(itheta,:)) / DeltapsiHat
+          if (surfacesRead >= 2) dBHatdpsiHat(itheta,:) = (BHatH(itheta,:)-BHatL(itheta,:)) / DeltapsiHat
 
        end do
        
@@ -1763,7 +1723,7 @@ contains
     end do
     
     if (.not. nearbyRadiiGiven) then
-       nonStelSym = any(.not. BHarmonics_parity)
+       nonStelSym = any((.not. BHarmonics_parity) .and. BHarmonics_amplitudes /= zero)
     else
        nonStelSym = any(.not. BHarmonics_parityL) .or. any(.not. BHarmonics_parityH)
     end if
@@ -1785,10 +1745,10 @@ contains
              do itheta = 1,Ntheta
                 if ((m == 0 .and. real(n)==Nzeta/2.0) .or. (real(m)==Ntheta/2.0 .and. n==0) .or. &
                      (real(m)==Ntheta/2.0 .and. real(n)==Nzeta/2.0)) then
-                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + 1.0/(Ntheta*Nzeta) * &
+                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + one/(Ntheta*Nzeta) * &
                         dot_product(cos(m * theta(itheta)  - n * NPeriods * zeta), hHat(itheta,:))
                 else
-                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + 2.0/(Ntheta*Nzeta) * &
+                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + two/(Ntheta*Nzeta) * &
                         dot_product(cos(m * theta(itheta)  - n * NPeriods * zeta), hHat(itheta,:))
                 end if
              end do
@@ -1830,7 +1790,7 @@ contains
              if (.not.((m == 0 .and. real(n)==Nzeta/2.0) .or. (real(m)==Ntheta/2.0 .and. n==0) .or. &
                      (real(m)==Ntheta/2.0 .and. real(n)==Nzeta/2.0))) then
                 do itheta = 1,Ntheta
-                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + 2.0/(Ntheta*Nzeta) * &
+                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + two/(Ntheta*Nzeta) * &
                         dot_product(sin(m * theta(itheta)  - n * NPeriods * zeta), hHat(itheta,:))
                 end do
              end if
@@ -1885,10 +1845,10 @@ contains
              do itheta = 1,Ntheta
                 if ((m == 0 .and. real(n)==Nzeta/2.0) .or. (real(m)==Ntheta/2.0 .and. n==0) .or. &
                      (real(m)==Ntheta/2.0 .and. real(n)==Nzeta/2.0)) then
-                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + 1.0/(Ntheta*Nzeta) * &
+                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + one/(Ntheta*Nzeta) * &
                         dot_product(cos(m * theta(itheta)  - n * NPeriods * zeta), hHat(itheta,:))
                 else
-                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + 2.0/(Ntheta*Nzeta) * &
+                   hHatHarmonics_amplitude = hHatHarmonics_amplitude + two/(Ntheta*Nzeta) * &
                         dot_product(cos(m * theta(itheta)  - n * NPeriods * zeta), hHat(itheta,:))
                 end if
              end do
@@ -1935,7 +1895,7 @@ contains
 
     do itheta = 1,Ntheta
        do izeta = 1,Nzeta
-          NTVKernel(itheta,izeta) = 2.0/5.0 / BHat(itheta,izeta) * ( &
+          NTVKernel(itheta,izeta) = two/5 / BHat(itheta,izeta) * ( &
                (uHat(itheta,izeta) - GHat*invFSA_BHat2) * (iota * dBHatdtheta(itheta,izeta) + dBHatdzeta(itheta,izeta)) &
                + iota * hHat(itheta,izeta) * (GHat*dBHatdtheta(itheta,izeta) - IHat*dBHatdzeta(itheta,izeta)) )
        end do
@@ -2130,14 +2090,14 @@ contains
     BHat_sub_theta = IHat
     BHat_sub_zeta = GHat
 
+    ! B^zeta = B^2/(G + iota I), B^theta = iota B^zeta.
+    ! Angular derivatives are determined even on an isolated surface.
+    dBHat_sup_zeta_dtheta = two * BHat * dBHatdtheta / (GHat + iota * IHat)
+    dBHat_sup_theta_dzeta = iota * two * BHat * dBHatdzeta / (GHat + iota * IHat)
     if (nearbyRadiiGiven) then
-       dBHat_sup_zeta_dpsiHat = 2.0 * BHat *dBHatdpsiHat / (GHat + iota * IHat) &
-            -(dBHat_sub_zeta_dpsiHat + iota*dBHat_sub_theta_dpsiHat + diotadpsiHat*IHat) &
-            / (GHat + iota * IHat) / (GHat + iota * IHat)
-       dBHat_sup_zeta_dtheta = 2.0 * BHat *dBHatdtheta / (GHat + iota * IHat)
-       
+       dBHat_sup_zeta_dpsiHat = (two * BHat * dBHatdpsiHat - DHat * &
+            (dBHat_sub_zeta_dpsiHat + iota*dBHat_sub_theta_dpsiHat + diotadpsiHat*IHat)) / (GHat + iota * IHat)
        dBHat_sup_theta_dpsiHat = iota * dBHat_sup_zeta_dpsiHat + diotadpsiHat* DHat
-       dBHat_sup_theta_dzeta = iota * 2.0 * BHat *dBHatdzeta / (GHat + iota * IHat)
     end if
 
   if (debugAdjoint) then
@@ -2170,7 +2130,8 @@ contains
     implicit none
 
     integer :: vmecRadialIndex_full(2)
-    integer :: vmecRadialIndex_half(2)
+    integer :: vmecRadialIndex_half(2), halfEdge(2)
+    PetscScalar :: dBsupThetaMode, dBsupZetaMode
     PetscScalar :: vmecRadialWeight_full(2)
     PetscScalar :: vmecRadialWeight_half(2)
     PetscScalar, dimension(:), allocatable :: dr2, psiN_full, psiN_half
@@ -2193,6 +2154,7 @@ contains
        print *,"Reading VMEC geometry from file ",trim(equilibriumFile)
     end if
 
+    if (ns < 3) error stop "VMEC requires at least two physical half-mesh points"
     allocate(vmec_dBHatdpsiHat(ns))
     allocate(vmec_dBHat_sub_theta_dpsiHat(ns))
     allocate(vmec_dBHat_sub_zeta_dpsiHat(ns))
@@ -2280,7 +2242,8 @@ contains
     ! --------------------------------------------------------------------------------
 
     allocate(psiN_full(ns))
-    psiN_full = phi / (2*pi*psiAHat)
+    ! Normalize by the stored endpoint to keep the outermost surface exactly at 1.
+    psiN_full = phi / phi(ns)
 
     ! Build an array of the half grid
     allocate(psiN_half(ns-1))
@@ -2386,7 +2349,7 @@ contains
     else
        ! psiN is >= 0 and <1
        ! This is the most common case.
-       vmecRadialIndex_full(1) = floor(psiN*(ns-1))+1
+       vmecRadialIndex_full(1) = min(ns-1,floor(psiN*(ns-1))+1)
        vmecRadialIndex_full(2) = vmecRadialIndex_full(1) + 1
        vmecRadialWeight_full(1) = vmecRadialIndex_full(1) - psiN*(ns-one)
     end if
@@ -2421,7 +2384,7 @@ contains
     else
        ! psiN is inside the half grid.
        ! This is the most common case.
-       vmecRadialIndex_half(1) = floor(psiN*(ns-1) + 0.5d+0)+1
+       vmecRadialIndex_half(1) = min(ns-1,floor(psiN*(ns-1) + 0.5d+0)+1)
        if (vmecRadialIndex_half(1) < 2) then
           ! This can occur sometimes due to roundoff error.
           vmecRadialIndex_half(1) = 2
@@ -2453,9 +2416,13 @@ contains
     iota = iotas(vmecRadialIndex_half(1)) * vmecRadialWeight_half(1) &
          + iotas(vmecRadialIndex_half(2)) * vmecRadialWeight_half(2)
 
-    diotadpsiHat=(iotas(vmecRadialIndex_half(2))-iotas(vmecRadialIndex_half(1)))/(psiN_half(vmecRadialIndex_half(2))-psiN_half(vmecRadialIndex_half(1)))/psiAHat !Added 2018-09-26 HS
-
-    dpsi = phi(2)/(2*pi)
+    ! iotas(2:ns) corresponds to psiN_half(1:ns-1). The uniform toroidal
+    ! flux spacing also applies at the last pair of half-mesh surfaces.
+    dpsi = dphi/(2*pi)
+    diotadpsiHat = (iotas(vmecRadialIndex_half(2))-iotas(vmecRadialIndex_half(1)))/dpsi
+    ! A half-mesh field has a full-mesh derivative. At a boundary use
+    ! the nearest interior stencil, as for the covariant components.
+    halfEdge = min(ns-1,max(2,vmecRadialIndex_full))
     vmec_dpdpsiHat = 0
     vmec_dpdpsiHat(2:ns) = (presf(2:ns) - presf(1:ns-1)) / dpsi
     pPrimeHat = (4*pi*1.0d-7) * ( &
@@ -2482,6 +2449,20 @@ contains
 
     BHat_sup_theta = zero
     BHat_sup_zeta = zero
+    dBHat_sup_theta_dzeta = zero
+    dBHat_sup_zeta_dtheta = zero
+    dBHat_sup_theta_dpsiHat = zero
+    dBHat_sup_zeta_dpsiHat = zero
+
+    ! Start the position and all six derivative Fourier sums at zero.
+    ! Both parity sectors contribute to the same physical surface.
+    R = zero
+    dRdtheta = zero
+    dRdzeta = zero
+    dRdpsiHat = zero
+    dZdtheta = zero
+    dZdzeta = zero
+    dZdpsiHat = zero
 
     ! First, get the (m=0,n=0) component of |B|, which will be used for testing whether
     ! other harmonics of |B| are large enough to include. Note that bmnc(1,:) represents the m=n=0 component.
@@ -2522,8 +2503,7 @@ contains
                 exit
              end if
           end do
-          if ((xm(imn) .ne. m) .or. (xn(imn) .ne. n*nfp)) stop "Something went wrong!"
-          if (.not. found_imn) stop "Error! imn could not be found matching the given imn_nyq."
+          if (.not. found_imn) error stop "VMEC mode missing from the non-Nyquist spectrum"
        end if
 
        ! -----------------------------------------------------
@@ -2545,7 +2525,10 @@ contains
           numSymmetricModesIncluded = numSymmetricModesIncluded + 1
 
           ! Evaluate the radial derivatives we will need:
-          dpsi = phi(2)/(2*pi)  ! Doesn't need to be in the loops, but here for convenience.
+          dBsupThetaMode = scaleFactor * sum(vmecRadialWeight_full * &
+               (bsupumnc(imn_nyq,halfEdge+1) - bsupumnc(imn_nyq,halfEdge)))/dpsi
+          dBsupZetaMode = scaleFactor * sum(vmecRadialWeight_full * &
+               (bsupvmnc(imn_nyq,halfEdge+1) - bsupvmnc(imn_nyq,halfEdge)))/dpsi
 
           ! B, B_sub_theta, and B_sub_zeta are on the half mesh, so their radial derivatives are on the full mesh.
           ! R and Z are on the full mesh, so their radial derivatives are on the half mesh.
@@ -2583,6 +2566,8 @@ contains
                 sin_angle = sin(angle)
                 
                 BHat(itheta,izeta) = BHat(itheta,izeta) + b * cos_angle
+                dBHat_sup_theta_dpsiHat(itheta,izeta) = dBHat_sup_theta_dpsiHat(itheta,izeta) + dBsupThetaMode * cos_angle
+                dBHat_sup_zeta_dpsiHat(itheta,izeta) = dBHat_sup_zeta_dpsiHat(itheta,izeta) + dBsupZetaMode * cos_angle
                 
                 dbHatdtheta(itheta,izeta) = dBHatdtheta(itheta,izeta) - m * b * sin_angle
                 
@@ -2720,7 +2705,10 @@ contains
              numAntisymmetricModesIncluded = numAntisymmetricModesIncluded + 1
              
              ! Evaluate the radial derivatives we will need:
-             dpsi = phi(2)/(2*pi)  ! Doesn't need to be in the loops, but here for convenience.
+             dBsupThetaMode = scaleFactor * sum(vmecRadialWeight_full * &
+                  (bsupumns(imn_nyq,halfEdge+1) - bsupumns(imn_nyq,halfEdge)))/dpsi
+             dBsupZetaMode = scaleFactor * sum(vmecRadialWeight_full * &
+                  (bsupvmns(imn_nyq,halfEdge+1) - bsupvmns(imn_nyq,halfEdge)))/dpsi
              
              ! B, B_sub_theta, and B_sub_zeta are on the half mesh, so their radial derivatives are on the full mesh.
              ! R and Z are on the full mesh, so their radial derivatives are on the half mesh.
@@ -2758,6 +2746,8 @@ contains
                    sin_angle = sin(angle)
                       
                    BHat(itheta,izeta) = BHat(itheta,izeta) + b * sin_angle
+                   dBHat_sup_theta_dpsiHat(itheta,izeta) = dBHat_sup_theta_dpsiHat(itheta,izeta) + dBsupThetaMode * sin_angle
+                   dBHat_sup_zeta_dpsiHat(itheta,izeta) = dBHat_sup_zeta_dpsiHat(itheta,izeta) + dBsupZetaMode * sin_angle
                    dbHatdtheta(itheta,izeta) = dBHatdtheta(itheta,izeta) + m * b * cos_angle
                    dbHatdzeta(itheta,izeta) = dBHatdzeta(itheta,izeta) - n * NPeriods * b * cos_angle
                    
@@ -2910,10 +2900,6 @@ contains
                       +g_sub_psi_zeta*(g_sub_psi_theta*g_sub_theta_zeta-g_sub_theta_theta*g_sub_psi_zeta)) &
                      /(g_sub_theta_theta*g_sub_zeta_zeta - g_sub_theta_zeta*g_sub_theta_zeta))
     
-    ! These next lines should be replaced eventually with a proper calculation:
-    dBHat_sup_theta_dpsiHat = 0
-    dBHat_sup_zeta_dpsiHat = 0
-
     deallocate(psiN_full)
     deallocate(psiN_half)
     deallocate(vmec_dBHatdpsiHat)
@@ -3048,16 +3034,16 @@ contains
     PetscScalar :: dataNumbers
     PetscScalar, dimension(2) :: data2Numbers
     integer, dimension(2) :: dataIntegers
-    integer :: no_of_modes_old, no_of_modes_new, modeind, numB0s, startn, stopn
+    integer :: no_of_modes_old, no_of_modes_new, modeind, numB0s, startn, stopn, surfacesRead
     PetscScalar :: iota_old, iota_new, GHat_old, GHat_new, IHat_old, IHat_new
     PetscScalar :: pPrimeHat_old, pPrimeHat_new, invFSA_BHat2
-    logical :: end_of_file, proceed, include_mn, nearbyRadiiGiven, nonStelSym
+    logical :: end_of_file, proceed, nearbyRadiiGiven, nonStelSym
     integer, parameter :: max_no_of_modes = 10000
     integer, dimension(max_no_of_modes) :: modesm_old, modesm_new, modesn_old, modesn_new
     PetscScalar, dimension(max_no_of_modes) :: modesb_old, modesb_new
     PetscScalar :: rN_old,  rN_new, B0_old, B0_new, bcdata00L, bcdata00H
     PetscScalar :: DeltapsiHat !, diotadpsiHat moved to global variables 2016-09-15 HS
-    PetscScalar :: RadialWeight = 1.0 ! weight of closest surface with rN<=rN_wish
+    PetscScalar :: RadialWeight = 1.0 ! weight of closest surface with rN<=rN
     integer :: bcdat_NPeriods
     PetscScalar :: bcdat_psiAHat, bcdat_aHat, bcdat_iota 
     PetscScalar :: bcdat_GHat, bcdat_IHat, bcdata00
@@ -3124,6 +3110,7 @@ contains
     end if
     
     end_of_file = .false.
+    surfacesRead = 0
 
     rN_old = 0
     no_of_modes_old = 0
@@ -3156,7 +3143,8 @@ contains
        !print *,lineOfFile
 
        do 
-          if ((rN_new .ge. rN_wish) .or. end_of_file) exit
+          if ((surfacesRead >= 2 .and. rN_new >= rN) .or. end_of_file) exit
+          surfacesRead = surfacesRead + 1
 
           rN_old = rN_new
           no_of_modes_old = no_of_modes_new
@@ -3179,6 +3167,8 @@ contains
 
           ! Read the header for the magnetic surface:
           read(unit=fileUnit, iostat=didFileAccessWork, fmt=*) surfHeader
+          if (didFileAccessWork /= 0) error stop "Invalid bcdat surface header"
+          B0_new = zero
           !print *,'surfHeader='
           !print *,surfHeader
 
@@ -3251,23 +3241,24 @@ contains
        nearbyRadiiGiven = .true.
 
 
-       if (VMECRadialOption == 1) then !Choose the nearest flux surface available
-          if (abs(rN_old - rN_wish) < abs(rN_new - rN_wish)) then
+       ! Sample the auxiliary data without changing the equilibrium radius or pressure.
+       if (surfacesRead == 1) then
+          RadialWeight = zero
+       else if (rN_new <= rN_old) then
+          error stop "Bcdat surfaces must have increasing radius"
+       else if (VMECRadialOption == 1) then
+          if (abs(rN_old - rN) < abs(rN_new - rN)) then
              RadialWeight = 1.0
-             rN = rN_old
           else
              RadialWeight = 0.0
-             rN = rN_new
           end if
        else !Linear interpolation in s=rN^2
-          RadialWeight = (rN_new*rN_new-rN_wish*rN_wish) / (rN_new*rN_new-rN_old*rN_old)
-          rN   = rN_wish
+          RadialWeight = (rN_new*rN_new-rN*rN) / (rN_new*rN_new-rN_old*rN_old)
        end if
        bcdat_iota = iota_old*RadialWeight+iota_new*(1.0-RadialWeight)
        bcdat_GHat = GHat_old*RadialWeight+GHat_new*(1.0-RadialWeight)
        bcdat_IHat = IHat_old*RadialWeight+IHat_new*(1.0-RadialWeight)
        bcdata00 = B0_old*RadialWeight+B0_new*(1.0-RadialWeight)
-       pPrimeHat = pPrimeHat_old*RadialWeight+pPrimeHat_new*(1.0-RadialWeight)
 
        bcdata00L=B0_old
        bcdata00H=B0_new
@@ -3320,7 +3311,8 @@ contains
        read(unit=fileUnit, fmt="(a)", iostat=didFileAccessWork) lineOfFile
 
        do 
-          if ((rN_new .ge. rN_wish) .or. end_of_file) exit
+          if ((surfacesRead >= 2 .and. rN_new >= rN) .or. end_of_file) exit
+          surfacesRead = surfacesRead + 1
 
           rN_old = rN_new
           no_of_modes_old = no_of_modes_new
@@ -3338,6 +3330,8 @@ contains
           read(unit=fileUnit, fmt="(a)", iostat=didFileAccessWork) lineOfFile
           ! Read the header for the magnetic surface:
           read(unit=fileUnit, iostat=didFileAccessWork, fmt=*) surfHeader
+          if (didFileAccessWork /= 0) error stop "Invalid bcdat surface header"
+          B0_new = zero
 
           rN_new = sqrt(surfHeader(1))       ! r/a = sqrt(psi/psi_a)
           iota_new = surfHeader(2)
@@ -3400,23 +3394,24 @@ contains
        DeltapsiHat = psiAHat * (rN_new*rN_new-rN_old*rN_old)
        nearbyRadiiGiven = .true.
 
-       if (VMECRadialOption == 1) then !Choose the nearest flux surface available
-          if (abs(rN_old - rN_wish) < abs(rN_new - rN_wish)) then
+       ! Sample the auxiliary data without changing the equilibrium radius or pressure.
+       if (surfacesRead == 1) then
+          RadialWeight = zero
+       else if (rN_new <= rN_old) then
+          error stop "Bcdat surfaces must have increasing radius"
+       else if (VMECRadialOption == 1) then
+          if (abs(rN_old - rN) < abs(rN_new - rN)) then
              RadialWeight = 1.0
-             rN = rN_old
           else
              RadialWeight = 0.0
-             rN = rN_new
           end if
        else !Linear interpolation in s=rN^2
-          RadialWeight = (rN_new*rN_new-rN_wish*rN_wish) / (rN_new*rN_new-rN_old*rN_old)
-          rN   = rN_wish
+          RadialWeight = (rN_new*rN_new-rN*rN) / (rN_new*rN_new-rN_old*rN_old)
        end if
        bcdat_iota = iota_old*RadialWeight+iota_new*(1.0-RadialWeight)
        bcdat_GHat = GHat_old*RadialWeight+GHat_new*(1.0-RadialWeight)
        bcdat_IHat = IHat_old*RadialWeight+IHat_new*(1.0-RadialWeight)
        bcdata00 = B0_old*RadialWeight+B0_new*(1.0-RadialWeight)
-       pPrimeHat = pPrimeHat_old*RadialWeight+pPrimeHat_new*(1.0-RadialWeight)
        
        bcdata00L=B0_old
        bcdata00H=B0_new
@@ -3474,33 +3469,14 @@ contains
        
        do i = 1, NHarmonics
           if (BHarmonics_parity(i)) then   ! The cosine components of bcdata
-             include_mn = .false.
-             if ((abs(BHarmonics_n(i))<=int(Nzeta/2.0)).and.(BHarmonics_l(i)<=int(Nzeta/2.0))) then
-                include_mn = .true.
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_l(i), BHarmonics_n(i), .true.)) then
                 do itheta = 1,Ntheta
                    bcdata(itheta,:) = bcdata(itheta,:) + BHarmonics_amplitudes(i) * &
                         cos(BHarmonics_l(i) * theta(itheta) - NPeriods * BHarmonics_n(i) * zeta)
                 end do
              end if
           else  ! The sine components of bcdata
-             include_mn=.false.
-             if ((abs(BHarmonics_n(i))<=int(Nzeta/2.0)).and.(BHarmonics_l(i)<=int(Nzeta/2.0))) then
-                include_mn=.true.
-             end if
-             if (BHarmonics_l(i)==0 .or. real(BHarmonics_l(i))==Ntheta/2.0) then
-                if (BHarmonics_n(i)==0 .or. abs(real(BHarmonics_n(i)))==Nzeta/2.0 ) then
-                   include_mn=.false.
-                end if
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_l(i), BHarmonics_n(i), .false.)) then
                 do itheta = 1,Ntheta
                    bcdata(itheta,:) = bcdata(itheta,:) + BHarmonics_amplitudes(i) * &
                         sin(BHarmonics_l(i) * theta(itheta) - NPeriods * BHarmonics_n(i) * zeta)
@@ -3515,33 +3491,14 @@ contains
        
        do i = 1, NHarmonicsL
           if (BHarmonics_parityL(i)) then   ! The cosine components of bcdata
-             include_mn = .false.
-             if ((abs(BHarmonics_nL(i))<=int(Nzeta/2.0)).and.(BHarmonics_lL(i)<=int(Ntheta/2.0))) then
-                include_mn = .true.
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_lL(i), BHarmonics_nL(i), .true.)) then
                 do itheta = 1,Ntheta
                    bcdataL(itheta,:) = bcdataL(itheta,:) + BHarmonics_amplitudesL(i) * &
                         cos(BHarmonics_lL(i) * theta(itheta) - NPeriods * BHarmonics_nL(i) * zeta)
                 end do
              end if
           else  ! The sine components of bcdata
-             include_mn=.false.
-             if ((abs(BHarmonics_nL(i))<=int(Nzeta/2.0)).and.(BHarmonics_lL(i)<=int(Ntheta/2.0))) then
-                include_mn=.true.
-             end if
-             if (BHarmonics_lL(i)==0 .or. real(BHarmonics_lL(i))==Ntheta/2.0) then
-                if (BHarmonics_nL(i)==0 .or. abs(real(BHarmonics_nL(i)))==Nzeta/2.0 ) then
-                   include_mn=.false.
-                end if
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_lL(i), BHarmonics_nL(i), .false.)) then
                 do itheta = 1,Ntheta
                    bcdataL(itheta,:) = bcdataL(itheta,:) + BHarmonics_amplitudesL(i) * &
                         sin(BHarmonics_lL(i) * theta(itheta) - NPeriods * BHarmonics_nL(i) * zeta)
@@ -3555,33 +3512,14 @@ contains
 
        do i = 1, NHarmonicsH
           if (BHarmonics_parityH(i)) then   ! The cosine components of bcdata
-             include_mn = .false.
-             if ((abs(BHarmonics_nH(i))<=int(Nzeta/2.0)).and.(BHarmonics_lH(i)<=int(Ntheta/2.0))) then
-                include_mn = .true.
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_lH(i), BHarmonics_nH(i), .true.)) then
                 do itheta = 1,Ntheta
                    bcdataH(itheta,:) = bcdataH(itheta,:) + BHarmonics_amplitudesH(i) * &
                         cos(BHarmonics_lH(i) * theta(itheta) - NPeriods * BHarmonics_nH(i) * zeta)
                 end do
              end if
           else  ! The sine components of bcdata
-             include_mn=.false.
-             if ((abs(BHarmonics_nH(i))<=int(Nzeta/2.0)).and.(BHarmonics_lH(i)<=int(Ntheta/2.0))) then
-                include_mn=.true.
-             end if
-             if (BHarmonics_lH(i)==0 .or. real(BHarmonics_lH(i))==Ntheta/2.0) then
-                if (BHarmonics_nH(i)==0 .or. abs(real(BHarmonics_nH(i)))==Nzeta/2.0 ) then
-                   include_mn=.false.
-                end if
-             end if
-             if (Nzeta==1) then
-                include_mn = .true.
-             end if
-             if (include_mn) then
+             if (resolvedBoozerMode(BHarmonics_lH(i), BHarmonics_nH(i), .false.)) then
                 do itheta = 1,Ntheta
                    bcdataH(itheta,:) = bcdataH(itheta,:) + BHarmonics_amplitudesH(i) * &
                         sin(BHarmonics_lH(i) * theta(itheta) - NPeriods * BHarmonics_nH(i) * zeta)

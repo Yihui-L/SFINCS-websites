@@ -8,12 +8,18 @@ contains
  
   subroutine calculateClassicalFlux(usePhi1,classicalPF, classicalHF)
     use globalVariables, only: Nspecies, Ntheta, Nzeta, Delta, nu_n, mHats, THats, Zs, thetaWeights, zetaWeights, DHat, gpsipsi, BHat,alpha, Phi1Hat, VPrimeHat, NHats, dNHatdpsiHats, dTHatdpsiHats
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
     implicit None
     integer :: itheta, izeta, iSpeciesA, iSpeciesB
     PetscScalar :: geometry1, geometry2, xab2, Mab00, Mab01, Mab11, Nab11
     logical, intent(in) :: usePhi1
     PetscScalar, dimension(Nspecies), intent(out) :: classicalPF, classicalHF
 
+    if (.not. all(ieee_is_finite(gpsipsi))) then
+       classicalPF = ieee_value(Delta,ieee_quiet_nan)
+       classicalHF = ieee_value(Delta,ieee_quiet_nan)
+       return
+    end if
     do ispeciesA=1,Nspecies
        
        classicalPF(ispeciesA) = 0

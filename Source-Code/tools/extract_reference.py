@@ -75,14 +75,14 @@ iota 旋转变换 ι，即安全因子 q 的倒数。
 epsilon_t 解析磁场模型中 cos θ 项的相对幅值。
 epsilon_h 解析模型中螺旋余弦项的相对幅值。
 helicity_l 螺旋余弦项的极向模数。
-helicity_n 螺旋余弦项的环向模数，非零时决定解析模型的场周期数。
+helicity_n 螺旋余弦项的带符号环向模数。符号决定螺旋方向，场周期数取正值。
 B0OverBBar 参考磁场 B₀ 与归一化磁场之比。
 geometryScheme 磁几何来源。1 用解析场，2 至 4 用内置构型，5 读取 VMEC wout，11 至 13 使用 Boozer 数据。
 epsilon_antisymm 解析模型中反对称正弦项的相对幅值。
 helicity_antisymm_l 反对称正弦项的极向模数。
-helicity_antisymm_n 反对称正弦项的环向模数。非零 helicity_n 应整除该值。
+helicity_antisymm_n 反对称正弦项的带符号环向模数。两项螺旋谐波都存在时，场周期数取两个环向模数绝对值的最大公约数。
 equilibriumFile 平衡文件路径，须匹配所选几何格式。
-min_Bmn_to_load 读取磁谱的相对幅值阈值。提高阈值会丢弃弱谐波及关联几何量。
+min_Bmn_to_load 磁谱筛选阈值。VMEC 比较相对 B₀₀ 的幅值，.bc 文件比较场强系数的绝对值。提高阈值可能同时丢弃关联的形状谐波。
 psiAHat 边界环向磁通除以 2π 后的归一化值，保留方向符号。
 inputRadialCoordinate 选择目标磁面的坐标。0 用 ψ̂，1 用 ψN，2 用 r̂，3 用 rN。
 inputRadialCoordinateForGradients 梯度坐标采用 0 至 3 的同一映射。取 4 时输入对 r̂ 的密度、温度导数和 Er。
@@ -91,7 +91,7 @@ psiHat_wish 请求的归一化环向磁通坐标 ψ̂，选项 0。
 psiN_wish 请求的磁通分数 ψN = ψ̂/ψ̂a，选项 1。
 rHat_wish 请求的归一化半径 r̂ = â·√ψN，选项 2。
 rN_wish 请求的相对半径 rN = √ψN，选项 3。
-VMECRadialOption VMEC 取面规则。0 插值到目标面，1 取最近半网格面，2 取最近全网格面。
+VMECRadialOption VMEC 中 0 插值到目标面，1 取最近半网格面，2 取最近全网格面。读取 .bc 时，0 按磁通插值，1 取最近的已存磁面。
 VMEC_Nyquist_option 取 1 时跳过 VMEC 普通谱范围外的 Nyquist 模。
 rippleScale 非轴对称或偏离准对称的谐波缩放系数。1 保持原幅值。
 EParallelHatSpec_bcdatFile 按物种指定平行电场时使用的 bcdat 数据文件。
@@ -124,23 +124,23 @@ include_fDivVE_term 上游已弃用，保留参数名以兼容历史输入。
 Er 归一化径向电场 −dΦ̂/dr̂。直接输入时梯度坐标取 4。
 includeTemperatureEquilibrationTerm 在驱动中计入不同温度 Maxwell 分布之间的碰撞热交换。
 includePhi1 考虑面内静电势起伏 Φ₁。可联立求解准中性方程或读取外部场。
-includePhi1InCollisionOperator 计入 Φ₁ 引起的密度变化对碰撞算子的影响。
+includePhi1InCollisionOperator 计入自洽 Φ₁ 引起的密度变化对碰撞算子的影响。读入外部 Φ₁ 时须关闭。
 nuPrime 单能模式的无量纲碰撞率。
 EStar 单能模式的无量纲径向电场参数。
 magneticDriftScheme 选择切向磁漂移模型，0 时关闭该项。
 includePhi1InKineticEquation 在动理学方程中保留 Φ₁ 项，需要开启 includePhi1。
 quasineutralityOption 选择准中性方程。选项 2 采用 EUTERPE 形式并需要绝热物种。
 Krook 碰撞项中的附加 Krook 系数，0 时关闭。
-externalPhi1Filename 外部面内电势的 HDF5 文件路径。
-readExternalPhi1 从文件读取 Φ₁，跳过自洽求解该电势的步骤。
+externalPhi1Filename 外部面内电势的 HDF5 文件路径。Phi1Hat 的 h5py 轴序为 Nzeta × Ntheta × NIterations，程序读取最后一条记录。
+readExternalPhi1 启用 includePhi1 时从文件读取 Φ₁，跳过自洽求解。外部角网格与计算网格不同时，按源网格周期作线性插值。
 forceOddNthetaAndNzeta 将偶数角向网格点数增加 1。实际值以输出为准。
 Ntheta 一个极向周期内的角网格点数。
 Nzeta 一个场周期内的环向角网格点数。
-Nxi 分布函数的参考 Legendre 模数个数。选项 3 或最低截断要求可能使实际值更大，见 Nxi_for_x。
+Nxi 分布函数的参考 Legendre 模数个数。统一截断时至少为 3，以保留二阶驱动。按速率截断时查 Nxi_for_x。
 NL 表示 Rosenbluth 势的 Legendre 模数个数。
 Nx 表示分布函数的速率网格点数。单能模式只用一个速率。
 xMax 适用的有限速率域上限，速率按物种热速度归一化。
-solverTolerance 求解器容差。角度与速度离散误差需另做逐级加密检查。
+solverTolerance 求解器容差。线性求解还复核未经预条件处理的残差。角度与速度离散误差需另做逐级加密检查。
 NxPotentialsPerVth 独立 Rosenbluth 势网格每个热速度区间的点数。
 useIterativeLinearSolver 开启时使用迭代线性求解，关闭时请求直接求解。
 thetaDerivativeScheme 极向导数。0 为谱配置，1 和 2 分别为三点与五点中心差分。
@@ -152,7 +152,7 @@ xGridScheme 选择分布函数的速率节点和插值方案。
 whichParallelSolverToFactorPreconditioner 预条件矩阵的并行分解后端。1 优先 MUMPS，2 请求 SuperLU_DIST，受 PETSc 构建选项限制。
 PETSCPreallocationStrategy PETSc 稀疏矩阵的非零元预分配策略。
 xPotentialsGridScheme 选择 Rosenbluth 势的速率离散方案。
-xGrid_k 速率正交多项式权函数 xᵏ exp(−x²) 的指数 k。
+xGrid_k 速率正交多项式权函数 xᵏ exp(−x²) 的指数。多速率网格方案 1、5 要求 k 有限且大于 −1，方案 2、6 取 0。分布函数的指数因子仍为 exp(−x²)。
 magneticDriftDerivativeScheme 切向磁漂移的角向导数离散方案。
 Nxi_for_x_option 选择不同速率节点保留的俯仰角模数，0 使用统一截断。
 preconditioner_x 预条件矩阵在速率方向的简化方案。
@@ -225,8 +225,11 @@ dBHatdpsiHat 场强对 ψ̂ 的偏导数。
 dBHatdtheta 场强对 θ 的偏导数。
 dBHatdzeta 场强对 ζ 的偏导数。
 BDotCurlB 磁场与其旋度的点积，以 B̄²/R̄ 归一化。
-uHat 用于新经典环向黏滞诊断的几何辅助量。仅在 Boozer 几何中计算。
-gpsiHatpsiHat 归一化逆变度规分量 |∇ψ̂|²。须有 VMEC 或含相邻磁面信息的 Boozer 几何。
+uHatAvailable Boozer 几何辅助量 uHat 在整个角网格上是否有限。VMEC 分支取假。
+NTVAvailable 是否有有限的新经典环向黏滞几何核，且至少一个速率节点保留二阶 Legendre 模。VMEC 分支取假。
+classicalFluxAvailable 径向度规 gpsiHatpsiHat 在整个角网格上是否有限。为假时经典粒子和能量通量均不可用。
+uHat 用于新经典环向黏滞诊断的几何辅助量。读取前检查 uHatAvailable。
+gpsiHatpsiHat 归一化逆变度规分量 |∇ψ̂|²。由 VMEC 平衡或含磁面形状的 .bc 数据计算。
 psiHat 实际磁面的归一化环向磁通坐标 ψ̂。
 psiN 实际磁面的磁通分数 ψN = ψ̂/ψ̂a。
 rHat 实际归一化半径 r̂ = â·rN。
@@ -251,7 +254,7 @@ MachUsingFSAThermalSpeed 用输入密度 nHats 得到的平行速度与热速度
 pressurePerturbation 分布函数扰动贡献的局域压强矩。
 pressureAnisotropy 由分布函数二阶 Legendre 模得到的压强各向异性诊断。
 totalPressure 含静电响应与动理学扰动的局域总压强。
-NTVBeforeSurfaceIntegral 磁面积分前的新经典环向黏滞被积量。仅在 Boozer 几何中计算。
+NTVBeforeSurfaceIntegral 磁面积分前的新经典环向黏滞被积量。NTVAvailable 为假时取 NaN。
 FSADensityPerturbation 密度扰动的磁面平均。
 FSABFlow 磁场强度与平行粒子流密度乘积的磁面平均。
 FSABFlow_vs_x 各速率节点对 FSABFlow 的加权贡献。
@@ -259,7 +262,7 @@ FSABVelocityUsingFSADensity 磁场加权平行流的磁面平均除以输入密�
 FSABVelocityUsingFSADensityOverB0 FSABVelocityUsingFSADensity 除以归一化参考场 B₀。
 FSABVelocityUsingFSADensityOverRootFSAB2 FSABVelocityUsingFSADensity 除以磁场均方根。
 FSAPressurePerturbation 压强扰动的磁面平均。
-NTV 各物种的新经典环向黏滞诊断。仅在 Boozer 几何中计算。
+NTV 各物种的新经典环向黏滞诊断。NTVAvailable 为假时取 NaN。绝对力矩的归一化仍需独立核验。
 jHat 局域平行电流密度 j·B/|B|，按 e n̄ v̄ 归一化。
 FSABjHat 磁面平均 ⟨j·B⟩ 除以 e n̄ v̄ B̄。存在外加感应驱动时含其贡献。
 FSABjHatOverB0 FSABjHat 除以归一化参考场 B₀。
@@ -289,7 +292,7 @@ for key,qty in [('heatflux','能量通量'),('particleflux','粒子通量'),('pa
     descriptions['d'+key+'dlambda']=qty+'对几何参数的伴随灵敏度。'
     descriptions['d'+key+'dlambda_finitediff']=qty+'对几何参数的有限差分灵敏度。'
     descriptions[('d' if key=='phidpsi' else '')+key+'percenterror']=qty+'伴随与有限差分灵敏度的百分比误差。'
-for key,qty in [('particle','粒子通量'),('heat','能量通量'),('momentum','动量通量')]:
+for key,qty in [('particle','粒子通量'),('heat','能量通量'),('momentum','磁场强度加权的平行动量通量')]:
     for kind,meaning in [('vm0','背景分布的磁漂移'),('vm','总分布的磁漂移'),('ve0','背景分布的 E×B 漂移'),('ve','总分布的 E×B 漂移'),('vd1','vm 和 vE0 之和'),('vd','vm 和 vE 之和'),('withoutphi1','vm 加 5/3 倍 vE0')]:
         descriptions[key+'fluxbeforesurfaceintegral_'+kind] = '磁面积分前的'+qty+'被积量，取'+meaning+'贡献。'
         for coord,axis in axes.items():
@@ -297,8 +300,8 @@ for key,qty in [('particle','粒子通量'),('heat','能量通量'),('momentum',
             descriptions[name] = '沿 ∇'+axis+' 投影的'+qty+'，采用'+meaning+'。'
             descriptions[name+'_vs_x']='各速率节点对沿 ∇'+axis+' 投影的'+qty+'的加权贡献。'
     for coord,axis in axes.items():
-        descriptions['classical'+key+'flux_'+coord.lower()]='沿 ∇'+axis+' 投影的经典'+qty+'。依赖有效的 gpsiHatpsiHat。'
-        descriptions['classical'+key+'fluxnophi1_'+coord.lower()]='取 Φ₁ = 0 时沿 ∇'+axis+' 投影的经典'+qty+'。依赖有效的 gpsiHatpsiHat。'
+        descriptions['classical'+key+'flux_'+coord.lower()]='沿 ∇'+axis+' 投影的经典'+qty+'。读取前检查 classicalFluxAvailable。'
+        descriptions['classical'+key+'fluxnophi1_'+coord.lower()]='取 Φ₁ = 0 时沿 ∇'+axis+' 投影的经典'+qty+'。读取前检查 classicalFluxAvailable。'
 
 groups = {}
 for r in inputs:
@@ -330,7 +333,14 @@ for num,line in statements(file):
     if m:
         extended,name,value,tail=m.groups()
         var=value.lower().strip()
-        dtype = 'float64' if extended else {'logical':'逻辑整数','integer':'整数','real':'float64'}[types[var].split('[')[0]]
+        # The diagnostic flags are logical expressions passed directly to
+        # writeHDF5Field, so they have no declaration in globalVariables.
+        if extended:
+            dtype = 'float64'
+        elif var.startswith('all(ieee_is_finite('):
+            dtype = '逻辑整数'
+        else:
+            dtype = {'logical':'逻辑整数','integer':'整数','real':'float64'}[types[var].split('[')[0]]
         if extended: dims=tail.split(',')[0].strip().lower()
         elif d:=re.match('dspaceIDFor(\\w+)',tail,re.I):dims=d[1].lower()
         else:dims='scalar'

@@ -10,6 +10,7 @@ module writeHDF5Output
   use HDF5
   use H5DS
   use H5LT
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 
   implicit none
 
@@ -198,6 +199,12 @@ contains
        call writeHDF5Field("Nxi_for_x", Nxi_for_x, dspaceIDForX, dimForX, &
             "Number of Legendre polynomials used for each grid point in x.")
        call writeHDF5Field("geometryScheme", geometryScheme, "")
+       call writeHDF5Field("NTVAvailable", all(ieee_is_finite(NTVKernel)) .and. maxval(Nxi_for_x)>=3, &
+            "Finite NTV geometry kernel and L=2 available. "//boolDescription)
+       call writeHDF5Field("uHatAvailable", all(ieee_is_finite(uHat)), &
+            "Finite uHat geometry function available. "//boolDescription)
+       call writeHDF5Field("classicalFluxAvailable", all(ieee_is_finite(gpsipsi)), &
+            "Radial metric available for classical transport. "//boolDescription)
        call writeHDF5Field("thetaDerivativeScheme", thetaDerivativeScheme, "")
        call writeHDF5Field("zetaDerivativeScheme", zetaDerivativeScheme, "")
        call writeHDF5Field("ExBDerivativeSchemeTheta", ExBDerivativeSchemeTheta, "")

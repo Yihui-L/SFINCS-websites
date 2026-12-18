@@ -59,9 +59,9 @@ def comparison(table,section):
         r=rows[key]
         return [label,f'{r["Er"]:.10g}',f'{abs(r["Jr"]):.3e}',f'{r["eta"]:.3e}',f'{r["Q_i"]:.6e}',f'{r["Q_e"]:.6e}']
     fixed=relerr('endpoint','endpoint_fixed')
-    text='<p>端点试验中，原版返回零电场，氢离子与电子的粒子通量相差约 74.63%（按较大通量的绝对值归一化）。维护版在接受的电场上计算整套通量，再关闭自动求根、固定相同电场复算。</p>'
+    text='<p>使用保留的历史上限时，原版曾返回零电场，氢离子与电子的粒子通量相差约 74.63%（按较大通量的绝对值归一化）。当前维护版在该上限下继续迭代。新的端点试验用同一网格的常规解设置上限，并在接受的电场下关闭自动求根复算。</p>'
     text+=table(['运行','Eᵣ (kV/m)','|Jρ|','η','Q̂ᵢ','Q̂ₑ'],[
-        result("baseline","常规求根"), result("endpoint","端点试验"), result("endpoint_fixed","端点固定场复算")],"table-scroll case-table")
+        result("baseline","常规求根"), result("historical_upper","历史上限"), result("endpoint","端点试验"), result("endpoint_fixed","端点固定场复算")],"table-scroll case-table")
     text+=f'<p>表中电流与两物种能量通量均以 <code>rN</code> 坐标归一化。固定场与端点解之间，电场、两项粒子通量及两项能量通量的最大相对差为 {fixed:.3e}。数值按 CSV 的存储精度比较。</p>'
     text+='<h3>并行与坐标对照</h3><p>以下各项取相同五个量的最大相对差。切换位置和剖面梯度坐标时，仍用输出中的 <code>_rN</code> 分量统一比较。</p>'
     text+=table(['对照项','两组记录','最大相对差'],[

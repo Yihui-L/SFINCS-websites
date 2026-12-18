@@ -57,6 +57,9 @@
        end if
     end if
 
+    ! The existing one-dimensional DMDA distributes the longer angular grid.
+    if (numProcs > max(Ntheta,Nzeta)) error stop "MPI ranks exceed the angular mesh size"
+
     if (masterProc) then
        print *,"---- Numerical parameters: ----"
        print *,"Ntheta             = ", Ntheta
@@ -120,12 +123,16 @@
        ! Assign a range of theta indices to each processor.
        ! This is done by creating a PETSc DM that is not actually used for anything else.
        call DMDACreate1d(MPIComm, DM_BOUNDARY_NONE, Ntheta, 1, 0, PETSC_NULL_INTEGER, myDM, ierr)
+       if (ierr /= 0) error stop "PETSc angular grid partition failed"
        call DMSetup(myDM, ierr)
+       if (ierr /= 0) error stop "PETSc angular grid partition failed"
 
        call DMDAGetCorners(myDM, ithetaMin, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, &
             localNtheta, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, ierr)
+       if (ierr /= 0) error stop "PETSc angular grid partition failed"
 
        call DMDestroy(myDM, ierr)
+       if (ierr /= 0) error stop "PETSc angular grid partition failed"
 
        izetaMin = 0
        izetaMax = Nzeta-1
@@ -136,12 +143,16 @@
        ! Assign a range of zeta indices to each processor.
        ! This is done by creating a PETSc DM that is not actually used for anything else.
        call DMDACreate1d(MPIComm, DM_BOUNDARY_NONE, Nzeta, 1, 0, PETSC_NULL_INTEGER, myDM, ierr)
+       if (ierr /= 0) error stop "PETSc angular grid partition failed"
        call DMSetup(myDM, ierr)
+       if (ierr /= 0) error stop "PETSc angular grid partition failed"
 
        call DMDAGetCorners(myDM, izetaMin, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, &
             localNzeta, PETSC_NULL_INTEGER, PETSC_NULL_INTEGER, ierr)
+       if (ierr /= 0) error stop "PETSc angular grid partition failed"
 
        call DMDestroy(myDM, ierr)
+       if (ierr /= 0) error stop "PETSc angular grid partition failed"
        ithetaMin = 0
        ithetaMax = Ntheta-1
        localNtheta = Ntheta
@@ -391,7 +402,7 @@
     if (Nzeta==1) then
        ! Axisymmetry:
        zeta = 0
-       zetaWeights = 2*pi
+       zetaWeights = zetaMax  ! One field period. NPeriods is applied below.
        ddzeta = 0
        d2dzeta2 = 0 ! d2dzeta2 is not actually used.
        ddzeta_ExB_plus = 0
@@ -687,7 +698,9 @@
     allocate(ddx_xDot_minus(Nx,Nx))
     allocate(ddx_xDot_preconditioner_minus(Nx,Nx))
 
-    select case (xDotDerivativeScheme)
+    ! Monoenergetic calculations have no speed derivative. Reuse the zero
+    ! ddx above instead of constructing stencils that require multiple nodes.
+    select case (merge(0, xDotDerivativeScheme, RHSMode==3))
     case (-2)
        ddx_xDot_plus = zero
        ddx_xDot_minus = zero
@@ -845,7 +858,7 @@
        allocate(d2dx2_subset(Nx,Nx))
 
        scheme = 12
-       call uniformDiffMatrices(Nx, zero, x(Nx), scheme, x_subset, x_subset, ddx_xDot_plus, d2dx2_subset)
+       call uniformDiffMatrices(Nx, zero, x(Nx), scheme, x_subset, xWeights_subset, ddx_xDot_plus, d2dx2_subset)
 
        deallocate(x_subset,xWeights_subset,d2dx2_subset)
 
@@ -858,7 +871,7 @@
        allocate(d2dx2_subset(Nx,Nx))
 
        scheme = 12
-       call uniformDiffMatrices(Nx, zero, x(Nx), scheme, x_subset, x_subset, ddx_xDot_minus, d2dx2_subset)
+       call uniformDiffMatrices(Nx, zero, x(Nx), scheme, x_subset, xWeights_subset, ddx_xDot_minus, d2dx2_subset)
 
        deallocate(x_subset,xWeights_subset,d2dx2_subset)
 
@@ -923,7 +936,7 @@
        select case (xGridScheme)
        case (1,2,5,6)
           call polynomialInterpolationMatrix(Nx, NxPotentials, x, xPotentials, &
-               expx2*(x**xGrid_k), exp(-xPotentials*xPotentials)*(xPotentials**xGrid_k), interpolateXToXPotentials)
+               expx2, exp(-xPotentials*xPotentials), interpolateXToXPotentials)
        case (3,4)
           allocate(extrapMatrix(NxPotentials, Nx+1))
           allocate(interpolateXToXPotentials_plus1(NxPotentials, Nx+1))

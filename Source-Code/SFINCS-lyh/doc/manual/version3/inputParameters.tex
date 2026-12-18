@@ -1283,12 +1283,14 @@ you may need to go up to 10-15.
 \param{solverTolerance}
 {real}
 {1e-6}
-{Whenever \parlink{useIterativeLinearSolver} == \true}
+{Linear DKE solves and iterative Krylov solves}
 {
-Tolerance used to define convergence of the Krylov solver.
-This parameter does not affect memory requirements but it does affect the
-time required for solution somewhat.
-Occasionally you may want to ease this tolerance to 1e-5 so fewer iterations of the Krylov solver are needed.
+Default relative tolerance. PETSc options such as {\ttfamily -ksp\_rtol}
+take precedence. For a linear system, SFINCS-lyh checks the unpreconditioned
+residual after both direct and iterative solves. The acceptance test is
+$\|b-Ax\|_2\leq\max(\mathrm{atol},\mathrm{rtol}\,\|b\|_2)$, with the
+transpose operator for a discrete adjoint. This test does not measure
+angular or velocity resolution error.
 }
 
 \myhrule

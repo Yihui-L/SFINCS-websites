@@ -1,6 +1,7 @@
 module readHDF5Input
 
   use HDF5
+  use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 
 #include "PETScVersions.F90"
 
@@ -23,20 +24,21 @@ contains
     character(len=*), intent(in) :: fileName, groupName
     integer :: HDF5Error
 
-    call h5open_f(HDF5Error) 
+    call h5open_f(HDF5Error)
+    if (HDF5Error < 0) error stop "HDF5 initialization failed"
 
     ! Open input file
     call h5fopen_f(trim(fileName), H5F_ACC_RDONLY_F, fileID, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error opening file: ", fileName
-      stop
+      error stop 1
     end if
        
     ! Open group
     call h5gopen_f(fileID, trim(groupName), groupID, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error opening group: ",groupName
-      stop
+      error stop 1
     end if
 
   end subroutine openInputFile
@@ -49,17 +51,59 @@ contains
     call h5gclose_f(groupID, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error closing input group"
-      stop
+      error stop 1
     end if
 
     ! Close the file
     call h5fclose_f(fileID, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error closing input file"
-      stop
+      error stop 1
     end if
 
   end subroutine closeInputFile
+
+  ! The Fortran dimensions argument describes the destination buffer. It
+  ! cannot protect a read with H5S_ALL from a mismatched file dataspace.
+  subroutine checkedDataset(varname, expected, dataSetID)
+    character(len=*), intent(in) :: varname
+    integer(HSIZE_T), intent(in) :: expected(:)
+    integer(HID_T), intent(out) :: dataSetID
+    integer(HID_T) :: space
+    integer(HSIZE_T) :: count, actual(size(expected)), maximum(size(expected))
+    integer :: n, err
+    call h5dopen_f(groupID, varname, dataSetID, err)
+    if (err < 0) then
+       print *, "Cannot open external dataset ", varname
+       error stop 1
+    end if
+    call h5dget_space_f(dataSetID, space, err)
+    if (err < 0) error stop "Cannot open external dataspace"
+    if (size(expected) == 0) then
+       ! Accept a scalar or a single-element array from another writer.
+       call h5sget_simple_extent_npoints_f(space, count, err)
+       if (err < 0) error stop "Cannot count external data"
+       if (count /= 1) then
+          print *, "Expected one value for ", varname
+          error stop 1
+       end if
+    else
+       call h5sget_simple_extent_ndims_f(space, n, err)
+       if (err < 0) error stop "Cannot obtain external rank"
+       if (n /= size(expected)) then
+          print *, "Incorrect rank for ", varname, n, " expected ", size(expected)
+          error stop 1
+       end if
+       call h5sget_simple_extent_dims_f(space, actual, maximum, err)
+       if (err < 0) error stop "Cannot obtain external dimensions"
+       if (any(actual /= expected)) then
+          print *, "Incorrect dimensions for ", varname, actual, " expected ", expected
+          error stop 1
+       end if
+    end if
+    call h5sclose_f(space, err)
+    if (err < 0) error stop "Cannot close external dataspace"
+  end subroutine checkedDataset
 
   subroutine readVariable_integer(variable,varname)
 
@@ -69,27 +113,29 @@ contains
     integer(HSIZE_T), dimension(0) :: dimensions
     integer :: HDF5Error
 
+    double precision :: rawInteger
+
     dimensions = shape(variable)
 
-    ! Open Dataset
-    call h5dopen_f(groupID, varname, dataSetID, HDF5Error)
-    if (HDF5Error < 0) then
-      print *,"Error opening dataset for variable: ",varname
-      stop
-    end if
-    
+    call checkedDataset(varname, dimensions, dataSetID)
+
     ! Read variable
-    call h5dread_f(dataSetID, H5T_NATIVE_INTEGER, variable, dimensions, HDF5Error)
+    call h5dread_f(dataSetID, H5T_NATIVE_DOUBLE, rawInteger, dimensions, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error reading variable: ",varname
-      stop
+      error stop 1
     end if
+
+    if (.not. ieee_is_finite(rawInteger)) error stop "Nonfinite external integer"
+    if (abs(rawInteger) > dble(huge(variable)) .or. rawInteger /= aint(rawInteger)) &
+       error stop "Invalid external integer"
+    variable = int(rawInteger)
 
     ! Close Dataset
     call h5dclose_f(dataSetID, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error closing dataset for variable: ",varname
-      stop
+      error stop 1
     end if
 
   end subroutine readVariable_integer
@@ -104,25 +150,20 @@ contains
 
     dimensions = shape(variable)
 
-    ! Open Dataset
-    call h5dopen_f(groupID, varname, dataSetID, HDF5Error)
-    if (HDF5Error < 0) then
-      print *,"Error opening dataset for variable: ",varname
-      stop
-    end if
-    
+    call checkedDataset(varname, dimensions, dataSetID)
+
     ! Read variable
     call h5dread_f(dataSetID, H5T_NATIVE_DOUBLE, variable, dimensions, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error reading variable: ",varname
-      stop
+      error stop 1
     end if
 
     ! Close Dataset
     call h5dclose_f(dataSetID, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error closing dataset for variable: ",varname
-      stop
+      error stop 1
     end if
 
   end subroutine readVariable_scalar
@@ -137,30 +178,25 @@ contains
 
     if (.not. allocated(variable)) then
       print *,"Tried to read into unallocated array: ",varname
-      stop
+      error stop 1
     end if
 
     dimensions = shape(variable)
 
-    ! Open Dataset
-    call h5dopen_f(groupID, varname, dataSetID, HDF5Error)
-    if (HDF5Error < 0) then
-      print *,"Error opening dataset for variable: ",varname
-      stop
-    end if
-    
+    call checkedDataset(varname, dimensions, dataSetID)
+
     ! Read variable
     call h5dread_f(dataSetID, H5T_NATIVE_DOUBLE, variable, dimensions, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error reading variable: ",varname
-      stop
+      error stop 1
     end if
 
     ! Close Dataset
     call h5dclose_f(dataSetID, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error closing dataset for variable: ",varname
-      stop
+      error stop 1
     end if
 
   end subroutine readVariable_1d
@@ -175,30 +211,25 @@ contains
 
     if (.not. allocated(variable)) then
       print *,"Tried to read into unallocated array: ",varname
-      stop
+      error stop 1
     end if
 
     dimensions = shape(variable)
 
-    ! Open Dataset
-    call h5dopen_f(groupID, varname, dataSetID, HDF5Error)
-    if (HDF5Error < 0) then
-      print *,"Error opening dataset for variable: ",varname
-      stop
-    end if
-    
+    call checkedDataset(varname, dimensions, dataSetID)
+
     ! Read variable
     call h5dread_f(dataSetID, H5T_NATIVE_DOUBLE, variable, dimensions, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error reading variable: ",varname
-      stop
+      error stop 1
     end if
 
     ! Close Dataset
     call h5dclose_f(dataSetID, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error closing dataset for variable: ",varname
-      stop
+      error stop 1
     end if
 
   end subroutine readVariable_2d
@@ -213,33 +244,56 @@ contains
 
     if (.not. allocated(variable)) then
       print *,"Tried to read into unallocated array: ",varname
-      stop
+      error stop 1
     end if
 
     dimensions = shape(variable)
 
-    ! Open Dataset
-    call h5dopen_f(groupID, varname, dataSetID, HDF5Error)
-    if (HDF5Error < 0) then
-      print *,"Error opening dataset for variable: ",varname
-      stop
-    end if
+    call checkedDataset(varname, dimensions, dataSetID)
 
     ! Read variable
     call h5dread_f(dataSetID, H5T_NATIVE_DOUBLE, variable, dimensions, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error reading variable: ",varname
-      stop
+      error stop 1
     end if
 
     ! Close Dataset
     call h5dclose_f(dataSetID, HDF5Error)
     if (HDF5Error < 0) then
       print *,"Error closing dataset for variable: ",varname
-      stop
+      error stop 1
     end if
 
   end subroutine readVariable_3d
+
+  ! Use the source period for wrapping, including offset and singleton grids.
+  subroutine periodicBracket(grid, period, arg, lower, upper, wLower, wUpper)
+    PetscScalar, intent(in) :: grid(:), period, arg
+    integer, intent(out) :: lower, upper
+    PetscScalar, intent(out) :: wLower, wUpper
+    PetscScalar :: xq, xUpper
+    xq = modulo(arg - grid(1), period) + grid(1)
+    lower = 1
+    do while (lower < size(grid))
+       if (grid(lower+1) > xq) exit
+       lower = lower + 1
+    end do
+    if (lower < size(grid)) then
+       upper = lower + 1
+       xUpper = grid(upper)
+    else
+       upper = 1
+       xUpper = grid(1) + period
+    end if
+    if (xq == grid(lower)) then
+       wUpper = 0
+    else
+       if (xUpper <= grid(lower)) error stop "Invalid periodic interpolation interval"
+       wUpper = (xq - grid(lower)) / (xUpper - grid(lower))
+    end if
+    wLower = 1 - wUpper
+  end subroutine periodicBracket
 
   subroutine setPhi1()
     !!Reads Phi1 from an external file and sets it globally
@@ -247,7 +301,8 @@ contains
     use globalVariables, only: Phi1Hat, dPhi1Hatdtheta, dPhi1Hatdzeta, externalPhi1Filename, theta, zeta, ddtheta, ddzeta, Ntheta, Nzeta, NPeriods, pi, masterProc!, zetaMax
 
     integer :: externalNzeta, externalNtheta, externalNIterations, externalNPeriods
-    integer :: i, j
+    integer :: i, j, err
+    integer(HID_T) :: dataSetID
     character(len=*), parameter :: line="******************************************************************"
 
     integer :: itheta, izeta, indexZetaUpper, indexZetaLower, indexThetaUpper, indexThetaLower
@@ -256,7 +311,10 @@ contains
 
     PetscScalar, dimension(:,:,:), allocatable :: externalPhi1Hat
 
-    PetscScalar :: intervalZeta, intervalTheta, deltaZetaUpper, deltaZetaLower, deltaThetaUpper, deltaThetaLower, intervalRelTol=1d-4, gridAbsTol=1d-8
+    PetscScalar :: intervalZeta, intervalTheta, wZetaUpper, wZetaLower, wThetaUpper, wThetaLower
+    PetscScalar, parameter :: intervalRelTol=1d-4, gridAbsTol=1d-8
+    PetscScalar :: periodZeta, periodTheta, tolPhi
+    logical :: sameGrid
 
     if (masterProc) then
        print *,""
@@ -271,13 +329,6 @@ contains
     call readVariable(externalNIterations, "NIterations")
     call readVariable(externalNPeriods, "NPeriods")
 
-    allocate(externalZeta(externalNzeta))
-    allocate(externalTheta(externalNtheta))
-
-    call readVariable(externalZeta, "zeta")
-    call readVariable(externalTheta, "theta")
-
-
     ! *******************************************************************************
     ! Validate the input data from the external file
     ! ******************************************************************************* 
@@ -286,36 +337,42 @@ contains
        if (masterProc) then
           print *,"Error! Nzeta must be at least 1 in ",externalPhi1Filename
        end if
-       stop
+       error stop 1
     end if
 
     if (externalNtheta<2) then !!There must be at least two grid points in theta
        if (masterProc) then
           print *,"Error! Ntheta must be at least 2 in ",externalPhi1Filename
        end if
-       stop
+       error stop 1
     end if
 
     if (externalNIterations<1) then
        if (masterProc) then
           print *,"Error! NIterations must be positive in ",externalPhi1Filename
        end if
-       stop
+       error stop 1
     end if
     
     if (externalNPeriods<1) then
        if (masterProc) then
           print *,"Error! NPeriods must be positive in ",externalPhi1Filename
        end if
-       stop
+       error stop 1
     end if
 
-    if ((size(externalZeta) .ne. externalNzeta) .or. (size(externalTheta) .ne. externalNtheta)) then
-       if (masterProc) then
-          print *,"Error! The size of the zeta, theta arrays do not agree with the dimension Nzeta,Ntheta in ",externalPhi1Filename
-       end if
-       stop
-    end if
+    ! Verify the large field before trusting dimensions for any allocations.
+    call checkedDataset("Phi1Hat", int([externalNIterations, externalNtheta, externalNzeta], HSIZE_T), dataSetID)
+    call h5dclose_f(dataSetID, err)
+    if (err < 0) error stop "Cannot close external Phi1Hat"
+    allocate(externalZeta(externalNzeta), externalTheta(externalNtheta), stat=err)
+    if (err /= 0) error stop "Cannot allocate external coordinates"
+    call readVariable(externalZeta, "zeta")
+    call readVariable(externalTheta, "theta")
+    if (.not. all(ieee_is_finite(externalTheta)) .or. .not. all(ieee_is_finite(externalZeta))) &
+       error stop "Nonfinite external angle"
+    periodTheta = 2*pi
+    periodZeta = 2*pi/externalNPeriods
 
     if ((NPeriods .ne. externalNPeriods) .and. masterProc) then
        print *,line
@@ -327,18 +384,18 @@ contains
        print *,line
     end if
 
-    if ((externalZeta(1) < 0) .or. (externalZeta(externalNzeta) > 2*pi/externalNPeriods)) then 
+    if ((externalZeta(1) < 0) .or. (externalZeta(externalNzeta) > periodZeta + gridAbsTol/externalNPeriods)) then
        if (masterProc) then
           print *,"Error! All elements of the zeta array must be between 0 and 2*pi/NPeriods in ",externalPhi1Filename
        end if
-       stop
+       error stop 1
     end if
 
-    if ((externalTheta(1) < 0) .or. (externalTheta(externalNtheta) > 2*pi)) then
+    if ((externalTheta(1) < 0) .or. (externalTheta(externalNtheta) > periodTheta + gridAbsTol)) then
        if (masterProc) then
           print *,"Error! All elements of the theta array must be between 0 and 2*pi in ",externalPhi1Filename
        end if
-       stop
+       error stop 1
     end if
 
     if (externalNzeta == 1) then
@@ -353,7 +410,7 @@ contains
        if (masterProc) then
           print *,"Error! The zeta, theta arrays should not contain duplicate numbers in ",externalPhi1Filename
        end if
-       stop
+       error stop 1
     end if
 
     do j=2,externalNzeta
@@ -361,14 +418,14 @@ contains
           if (masterProc) then
              print *,"Error! zeta grid points are not sorted in increasing order in ",externalPhi1Filename
           end if
-          stop
+          error stop 1
        end if
        if (abs( (externalZeta(j)-externalZeta(j-1)-intervalZeta)/intervalZeta ) > intervalRelTol) then
           if (masterProc) then
              print *,"Error! zeta grid points must be uniformly spaced in ",externalPhi1Filename
              print *,"Grid points:",externalZeta
           end if
-          stop
+          error stop 1
        end if
     end do
 
@@ -377,14 +434,14 @@ contains
           if (masterProc) then
              print *,"Error! theta grid points are not sorted in increasing order in ",externalPhi1Filename
           end if
-          stop
+          error stop 1
        end if
        if (abs( (externalTheta(i)-externalTheta(i-1)-intervalTheta)/intervalTheta ) > intervalRelTol) then
           if (masterProc) then
              print *,"Error! theta grid points must be uniformly spaced in ",externalPhi1Filename
              print *,"Grid points:",externalTheta
           end if
-          stop
+          error stop 1
        end if
     end do
 
@@ -392,110 +449,46 @@ contains
     ! Read Phi1 from the external file and interpolate to the current theta, zeta grid
     ! *******************************************************************************
 
-    !!FOR SOME REASON READING THE HDF5 DATA HAS TO BE MADE IN REVERSE ORDER
-    !allocate(externalPhi1Hat(externalNzeta, externalNtheta, externalNIterations))
-    allocate(externalPhi1Hat(externalNIterations, externalNtheta, externalNzeta))
-
+    ! Fortran order reverses the file axes (zeta, theta, iteration).
+    allocate(externalPhi1Hat(externalNIterations, externalNtheta, externalNzeta), stat=err)
+    if (err /= 0) error stop "Cannot allocate external Phi1Hat"
     call readVariable(externalPhi1Hat, "Phi1Hat")
-    
-    if ((externalNzeta == Nzeta) .and. (externalNtheta == Ntheta) .and. ( abs(externalZeta(1) - zeta(1)) < gridAbsTol/externalNPeriods) .and. ( abs(externalTheta(1) - theta(1)) < gridAbsTol) .and. &
-         ( abs(externalZeta(externalNzeta) - zeta(Nzeta)) < gridAbsTol/externalNPeriods) .and. ( abs(externalTheta(externalNtheta) - theta(Ntheta)) < gridAbsTol)) then !The grid is the same so we don't have to interpolate
-       !Phi1Hat = transpose(externalPhi1Hat(externalNIterations, :, :))
-       Phi1Hat = externalPhi1Hat(externalNIterations, :, :)
+    if (.not. all(ieee_is_finite(externalPhi1Hat(externalNIterations,:,:)))) &
+       error stop "Nonfinite external Phi1Hat"
 
-    else !!We have to interpolate using 2D linear interpolation
-       !!Phi1Hat(Ntheta,Nzeta)
+    ! The mesh is periodic. An explicitly duplicated endpoint is also
+    ! acceptable if the two records describe the same physical potential.
+    tolPhi = gridAbsTol * max(1.d0, maxval(abs(externalPhi1Hat(externalNIterations,:,:))))
+    if (abs(externalTheta(externalNtheta)-externalTheta(1)-periodTheta) <= gridAbsTol) then
+       if (any(abs(externalPhi1Hat(externalNIterations,1,:) - &
+                   externalPhi1Hat(externalNIterations,externalNtheta,:)) > tolPhi)) &
+          error stop "Inconsistent periodic theta endpoint"
+    else if (abs(periodTheta/intervalTheta-externalNtheta) > intervalRelTol*externalNtheta) then
+       error stop "External theta mesh does not cover one period uniformly"
+    end if
+    if (abs(externalZeta(externalNzeta)-externalZeta(1)-periodZeta) <= gridAbsTol/externalNPeriods) then
+       if (any(abs(externalPhi1Hat(externalNIterations,:,1) - &
+                   externalPhi1Hat(externalNIterations,:,externalNzeta)) > tolPhi)) &
+          error stop "Inconsistent periodic zeta endpoint"
+    else if (abs(periodZeta/intervalZeta-externalNzeta) > intervalRelTol*externalNzeta) then
+       error stop "External zeta mesh does not cover one period uniformly"
+    end if
 
-       do izeta = 1,Nzeta
-          !We know that the zeta,theta arrays are sorted in increasing order
-          ! Set 'index' to point to the first element in the x grid that is
-          ! >= to the desired location:
-
-          indexZetaUpper = 0
-          indexZetaLower = 0
-
-          do j=1,externalNzeta 
-             if (externalZeta(j) >= zeta(izeta)) then
-                indexZetaUpper = j
-                exit
-             end if
-          end do
-
-          if (indexZetaUpper == 0) then !This means that zeta(izeta) is larger than all externalZeta, so we must extrapolate periodically
-             indexZetaUpper = 1 !We have to shift periodically and read from the lowest point
-             indexZetaLower = externalNzeta
-             deltaZetaUpper = ( 2*pi/NPeriods + externalZeta(1) - zeta(izeta) ) / (2*pi/NPeriods + externalZeta(1) - externalZeta(externalNzeta))
-             deltaZetaLower = ( zeta(izeta) - externalZeta(externalNzeta) ) / (2*pi/NPeriods + externalZeta(1) - externalZeta(externalNzeta))
-
-          else if (indexZetaUpper == 1) then !This means that zeta(izeta) is smaller than (or equal to) all externalZeta, so we must extrapolate periodically
-             indexZetaLower = externalNzeta !We have to shift periodically and read from the uppermost point
-             deltaZetaUpper = ( externalZeta(1) - zeta(izeta) ) / (2*pi/NPeriods + externalZeta(1) - externalZeta(externalNzeta))
-             deltaZetaLower = ( 2*pi/NPeriods + zeta(izeta) - externalZeta(externalNzeta) ) / (2*pi/NPeriods + externalZeta(1) - externalZeta(externalNzeta)) 
-
-          else !We found an upper and a lower interpolation point given by indexZetaUpper and indexZetaUpper-1
-             indexZetaLower = indexZetaUpper - 1
-             deltaZetaUpper = ( externalZeta(indexZetaUpper) - zeta(izeta) ) / (externalZeta(indexZetaUpper) - externalZeta(indexZetaLower))
-             deltaZetaLower = ( zeta(izeta) - externalZeta(indexZetaLower) ) / (externalZeta(indexZetaUpper) - externalZeta(indexZetaLower))
-
-          end if
-
-          if (deltaZetaUpper < 0 .or. deltaZetaLower < 0) then !This is just a check that the coding is correct, the deltas should come out positive
-             if (masterProc) then
-                print *,"Error! Something is wrong in setPhi1() in readHDF5Input.F90, deltaZetaUpper and deltaZetaLower should be positive."
-             end if
-             stop
-          end if
-
-          do itheta = 1,Ntheta
-
-             indexThetaUpper = 0
-             indexThetaLower = 0
-
-             do i=1,externalNtheta
-                if (externalTheta(i) >= theta(itheta)) then
-                   indexThetaUpper = i
-                   exit
-                end if
-             end do
-
-             if (indexThetaUpper == 0) then !This means that theta(itheta) is larger than all externalTheta, so we must extrapolate periodically
-                indexThetaUpper = 1 !We have to shift periodically and read from the lowest point
-                indexThetaLower = externalNtheta
-                deltaThetaUpper = ( 2*pi + externalTheta(1) - theta(itheta) ) / (2*pi + externalTheta(1) - externalTheta(externalNtheta)) 
-                deltaThetaLower = ( theta(itheta) - externalTheta(externalNtheta) ) / (2*pi + externalTheta(1) - externalTheta(externalNtheta))
-
-             else if (indexThetaUpper == 1) then !This means that theta(itheta) is smaller than (or equal to) all externalTheta, so we must extrapolate periodically
-                indexThetaLower = externalNtheta !We have to shift periodically and read from the uppermost point
-                deltaThetaUpper = ( externalTheta(1) - theta(itheta) ) / (2*pi + externalTheta(1) - externalTheta(externalNtheta))
-                deltaThetaLower = ( 2*pi + theta(itheta) - externalTheta(externalNtheta) ) / (2*pi + externalTheta(1) - externalTheta(externalNtheta))
-
-             else !We found an upper and a lower interpolation point given by indexThetaUpper and indexThetaUpper-1
-                indexThetaLower = indexThetaUpper - 1
-                deltaThetaUpper = ( externalTheta(indexThetaUpper) - theta(itheta) ) / (externalTheta(indexThetaUpper) - externalTheta(indexThetaLower)) 
-                deltaThetaLower = ( theta(itheta) - externalTheta(indexThetaLower) ) / (externalTheta(indexThetaUpper) - externalTheta(indexThetaLower))
-
-             end if
-
-             if (deltaThetaUpper < 0 .or. deltaThetaLower < 0) then !This is just a check that the coding is correct, the deltas should come out positive
-                if (masterProc) then
-                   print *,"Error! Something is wrong in setPhi1() in readHDF5Input.F90, deltaThetaUpper and deltaThetaLower should be positive."
-                end if
-                stop
-             end if
-
-             !Note that deltaThetaUpper goes with indexThetaLower and deltaThetaLower goes with indexThetaUpper in the linear interpolation
-             !The corresponding is also true for zeta
-
-             if (externalNzeta == 1) then !There is only one point in zeta, so we can only interpolate in theta
-                Phi1Hat(itheta,izeta) = deltaThetaLower*externalPhi1Hat(externalNIterations, indexThetaUpper, 1) + deltaThetaUpper*externalPhi1Hat(externalNIterations, indexThetaLower, 1)
-
-             else !2D interpolation
-                Phi1Hat(itheta,izeta) = deltaZetaLower * deltaThetaLower * externalPhi1Hat(externalNIterations, indexThetaUpper, indexZetaUpper) &
-                     + deltaZetaUpper * deltaThetaLower * externalPhi1Hat(externalNIterations, indexThetaUpper, indexZetaLower) &
-                     + deltaZetaLower * deltaThetaUpper * externalPhi1Hat(externalNIterations, indexThetaLower, indexZetaUpper) &
-                     + deltaZetaUpper * deltaThetaUpper * externalPhi1Hat(externalNIterations, indexThetaLower, indexZetaLower)
-             end if
-             !Phi1Hat(itheta,izeta) = 0
+    sameGrid = externalNzeta == Nzeta .and. externalNtheta == Ntheta
+    if (sameGrid) sameGrid = all(abs(externalZeta-zeta) < gridAbsTol/externalNPeriods) .and. &
+                             all(abs(externalTheta-theta) < gridAbsTol)
+    if (sameGrid) then
+       Phi1Hat = externalPhi1Hat(externalNIterations,:,:)
+    else
+       do izeta = 1, Nzeta
+          call periodicBracket(externalZeta,periodZeta,zeta(izeta),indexZetaLower,indexZetaUpper,wZetaLower,wZetaUpper)
+          do itheta = 1, Ntheta
+             call periodicBracket(externalTheta,periodTheta,theta(itheta),indexThetaLower,indexThetaUpper,wThetaLower,wThetaUpper)
+             Phi1Hat(itheta,izeta) = &
+                  wZetaLower * (wThetaLower * externalPhi1Hat(externalNIterations,indexThetaLower,indexZetaLower) &
+                              + wThetaUpper * externalPhi1Hat(externalNIterations,indexThetaUpper,indexZetaLower)) &
+                + wZetaUpper * (wThetaLower * externalPhi1Hat(externalNIterations,indexThetaLower,indexZetaUpper) &
+                              + wThetaUpper * externalPhi1Hat(externalNIterations,indexThetaUpper,indexZetaUpper))
           end do
        end do
     end if
@@ -503,6 +496,8 @@ contains
     dPhi1Hatdtheta = matmul(ddtheta,Phi1Hat)
     dPhi1Hatdzeta = transpose(matmul(ddzeta,transpose(Phi1Hat)))
 
+    if (.not. all(ieee_is_finite(Phi1Hat)) .or. .not. all(ieee_is_finite(dPhi1Hatdtheta)) .or. &
+        .not. all(ieee_is_finite(dPhi1Hatdzeta))) error stop "Nonfinite interpolated Phi1Hat or derivative"
     call closeInputFile()
 
     if(allocated(externalTheta))deallocate(externalTheta)

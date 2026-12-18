@@ -54,52 +54,34 @@ subroutine polynomialInterpolationMatrix(N, M, xk, x, alpxk, alpx, matrix)
   PetscScalar, dimension(N), intent(in) :: xk, alpxk
   PetscScalar, dimension(M), intent(in) :: x, alpx
   PetscScalar, intent(out) :: matrix(M,N)
-  integer :: i
-  PetscScalar, dimension(:,:), allocatable :: xkMatrixified, D, xMatrixified
-  PetscScalar, dimension(:), allocatable :: w
+  integer :: i, j
+  PetscScalar, dimension(N) :: dx, w
+  PetscScalar :: nearest, scale
 
-  allocate(xkMatrixified(N,N))
-  allocate(D(N,N))
-  allocate(w(N))
-  do i=1,N
-     xkMatrixified(i,:)=xk(i)
+  ! First barycentric formula (Webb, Trefethen & Gonnet, 2012).
+  ! The second formula divides by an alternating sum that can nearly vanish
+  ! outside the source nodes, as occurs between different species' speed grids.
+  do j = 1,N
+     dx = xk(j)-xk
+     dx(j) = 1
+     w(j) = 1/product(dx)
   end do
-  D = xkMatrixified - transpose(xkMatrixified)
-  do i=1,N
-     D(i,i)=1d+0
-  end do
-
-  w = 1/product(D,1)
-
-  allocate(xMatrixified(M,N))
-  do i=1,M
-     xMatrixified(i,:) = x(i)
-  end do
-  deallocate(xkMatrixified)
-  allocate(xkMatrixified(N,M))
-  do i=1,N
-     xkMatrixified(i,:) = xk(i)
-  end do
-  deallocate(D)
-  allocate(D(M,N))
-  D = xMatrixified - transpose(xkMatrixified)
-
-  where (D==0e+0)
-     D=1d-15
-  end where
-  D=1/D
-
-  matrix = D
-
-  do i=1,M
-     matrix(i,:) = matrix(i,:) &
-          & * alpx(i)/sum(D(i,:)*w)
-  end do
-
-  do i=1,N
-     matrix(:,i) = matrix(:,i) &
-          & * w(i)/alpxk(i)
+  matrix = 0
+  do i = 1,M
+     ! The Maxwellian can underflow at the other species' largest speeds.
+     if (alpx(i) == 0) cycle
+     dx = x(i)-xk
+     j = minloc(abs(dx),dim=1)
+     nearest = dx(j)
+     if (nearest == 0) then
+        matrix(i,j) = alpx(i)/alpxk(j)
+     else
+        ! Exclude the nearest difference from the product and denominator.
+        dx(j) = 1
+        scale = product(dx)
+        matrix(i,:) = (scale*w)*(nearest/dx)*(alpx(i)/alpxk)
+        matrix(i,j) = (scale*w(j))*(alpx(i)/alpxk(j))
+     end if
   end do
 
 end subroutine polynomialInterpolationMatrix
-

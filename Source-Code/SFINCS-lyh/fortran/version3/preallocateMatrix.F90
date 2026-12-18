@@ -69,8 +69,8 @@ subroutine preallocateMatrix(matrix, whichMatrix)
   if (includePhi1InKineticEquation .and. includePhi1) then 
      if (.not. readExternalPhi1) then !!Added by AM 2018-12
         tempInt1 = tempInt1 &
-             + 4 &               ! d Phi_1 / d theta term at L=0
-             + 4                 ! d Phi_1 / d zeta term at L=0
+             + merge(Ntheta-1,4,thetaDerivativeScheme==0) &               ! d Phi_1 / d theta term at L=0
+             + merge(Nzeta-1,4,zetaDerivativeScheme==0)                 ! d Phi_1 / d zeta term at L=0
         !!end if !!Commented by AM 2016-04
         tempInt1 = tempInt1 + 1 !!Added by AM 2016-04, for row = BLOCK_F, col = BLOCK_QN)
      end if !!Added by AM 2018-12

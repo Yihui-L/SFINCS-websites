@@ -14,6 +14,20 @@ module sparsify
 
 contains
 
+  ! A tiny speed coupling can be followed by a very large inverse coupling
+  ! between the tail and thermal grid. An absolute cutoff breaks this balance.
+  ! Keep structural zeros out of PETSc, including preconditioner truncations.
+  subroutine MatSetSpeedValue(myMat, row, col, valueToSet, mode, err)
+    implicit none
+    Mat :: myMat
+    integer :: row, col
+    InsertMode :: mode
+    PetscScalar :: valueToSet
+    PetscErrorCode :: err
+    err = 0
+    if (valueToSet /= 0) call MatSetValue(myMat, row, col, valueToSet, mode, err)
+  end subroutine MatSetSpeedValue
+
   subroutine MatSetValueSparse(myMat, row, col, valueToSet, mode, err)
 
     implicit none

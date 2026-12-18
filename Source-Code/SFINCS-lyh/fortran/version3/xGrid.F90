@@ -94,7 +94,7 @@
 
       integer :: key = 6
       integer :: i, info, N_copy
-      PetscScalar :: oldc = 1d+0, amountToAdd
+      PetscScalar :: oldc, amountToAdd
       PetscScalar :: absTol = 1d-5, relTol = 1d-13
       PetscScalar, allocatable :: a_copy(:), sqrtb(:), d(:), eigenvectors(:,:), LAPACKWorkspace(:)
 
@@ -112,6 +112,8 @@
 
       allocate(a(N))
       allocate(b(N+1))
+      oldc = 1d+0
+      b(N+1) = 0  ! Workspace for STEGR, included in the sqrt(b) below.
       allocate(a_copy(N))
       allocate(sqrtb(N+1))
       allocate(c(N))
@@ -347,6 +349,15 @@
 
                do ix = 1,Nx
                   xb =  x(ix) * speciesFactor
+                  ! At zero speed the row is a regularity condition, not the
+                  ! kinetic equation. Do not integrate singular exterior moments
+                  ! from zero. The source columns still include the origin.
+                  if (x(ix) == zero) then
+                     tempMatrix_H(ix,:) = zero
+                     tempMatrix_dHdxb(ix,:) = zero
+                     tempMatrix_d2Gdxb2(ix,:) = zero
+                     cycle
+                  end if
                   ! j denotes which polynomial, beginning with 1 rather than 0.
                   do j = 1,Nx
 
