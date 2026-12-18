@@ -8,6 +8,7 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 make -j4
 v=$PWD
 out=$(mktemp -d)
+python3 tests_lyh/grid_audit.py "$v" "$out/grid"
 python3 tests_lyh/transport_force.py "$v/sfincs" "$out/forces"
 python3 tests_lyh/extra.py "$v/sfincs" "$out/branches"
 bash tests_lyh/matrix_audit.sh "$v" "$out/adaptive"
@@ -20,6 +21,7 @@ python3 tests_lyh/regress.py "$v/sfincs" "$out/upstream"
 
 Use Python with NumPy and h5py. The upstream example checks also require h5dump. The Python tests use assertions, so run without optimization. The adjoint driver injects a zero slope in a separate run. Its expected error appears in the log. Check the driver exit code.
 
+- The grid driver links the built library and checks 12 periodic stencils at sizes 5 through 87. It verifies the retained Legendre counts at and on both sides of integer thresholds, diagnostic and collision floors, the fixed count, and two polynomial grids. It assembles no kinetic system.
 - The matrix drivers compare assembled operators to directional differences and a known zero-speed coupling. The thermal driver compares the Maxwellian source and energy moment with an independent test-particle formula at three resolutions.
 - The transport-force test checks a non-unit temperature in the second column using a separate single-drive solve. The branch checks include an intentional SNES failure and all three ambipolar methods.
 - The regression driver runs 23 selected examples, including all seven simplified W7-X (geometry scheme 4) cases, against unchanged bundled reference values. Some additional upstream examples require equilibrium files outside this installation snapshot.
@@ -51,3 +53,7 @@ python3 "$t/ntv_check.py" "$out/linear/fill0/sfincsOutput.h5" "$g" "$a"
 - The thermal driver also tests two nonzero polynomial weights, a 22-speed matrix action and exterior Rosenbluth potentials. The external potential driver checks valid periodic data and malformed inputs separately.
 
 See [classical transport](https://arxiv.org/abs/1903.12511), [speed discretization](https://arxiv.org/abs/1210.5289), [barycentric extrapolation](https://people.maths.ox.ac.uk/~trefethen/barystab.pdf) and PETSc's [residual norm](https://petsc.org/release/manualpages/KSP/KSPGetResidualNorm/) and [FGMRES](https://petsc.org/release/manualpages/KSP/KSPFGMRES/) descriptions.
+
+## Continuous adjoint during the electric-field search
+
+Run `bash "$v/tests_lyh/adjoint_operator/matrix_audit.sh" "$v" "$out/adjoint_operator"` after building the real double-precision library. Use a new output directory. The single-rank probe compares assembled matrices in the field search and in fixed-field adjoint mode, checks both upwind directions for each sign of the field, and tests the field-odd part of the direct plus adjoint operators on an angular constant. The projection follows [Paul et al., equation (3.14)](https://arxiv.org/abs/1904.06430). This checks matrix assembly, not a complete sensitivity calculation.

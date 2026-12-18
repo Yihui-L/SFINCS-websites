@@ -513,7 +513,8 @@ subroutine uniformDiffMatrices(N, xMin, xMax, scheme, x, weights, ddx, d2dx2)
         ddx(i,i)               =  1/(3*dx)
         ddx(i,modulo(i-2,N)+1) = -1/(dx)
         ddx(i,modulo(i-3,N)+1) =  1/(4*dx)
-        ddx(i,modulo(i-4,N)+1) = -1/(30*dx)
+        ! For N=5 this column already contains the weight at offset +2.
+        ddx(i,modulo(i-4,N)+1) = ddx(i,modulo(i-4,N)+1) - 1/(30*dx)
      end do
 
 !  case (122)
@@ -532,7 +533,8 @@ subroutine uniformDiffMatrices(N, xMin, xMax, scheme, x, weights, ddx, d2dx2)
         ddx(i,i)               = -1/(3*dx)
         ddx(i,modulo(i+0,N)+1) =  1/(dx)
         ddx(i,modulo(i+1,N)+1) = -1/(4*dx)
-        ddx(i,modulo(i+2,N)+1) =  1/(30*dx)
+        ! For N=5 this column already contains the weight at offset -2.
+        ddx(i,modulo(i+2,N)+1) = ddx(i,modulo(i+2,N)+1) + 1/(30*dx)
 
      end do
 

@@ -6,7 +6,7 @@
 | --- | --- |
 | [使用手册](https://yihui-l.github.io/SFINCS-websites/Source-Code/) | 从漂移动理学方程、磁场几何与剖面梯度出发，说明速度空间离散、MPI 并行求解和双极电场。 |
 | [IPO](https://yihui-l.github.io/SFINCS-websites/Source-Code/io.html) | 按文件读写顺序查阅[输入参数](https://yihui-l.github.io/SFINCS-websites/Source-Code/parameters.html)、[HDF5 数据集](https://yihui-l.github.io/SFINCS-websites/Source-Code/outputs.html)和[通量单位换算](https://yihui-l.github.io/SFINCS-websites/Source-Code/units.html)。 |
-| [SFINCS-lyh 改动记录](https://yihui-l.github.io/SFINCS-websites/Source-Code/changes.html) | 核对 VMEC 度规、Boozer 导数、电漂移动量通量、速度离散、线性残差与诊断标志。 |
+| [SFINCS-lyh 改动记录](https://yihui-l.github.io/SFINCS-websites/Source-Code/changes.html) | 核对磁面几何、速率截断、周期差分、连续伴随、电场求根和通量诊断。 |
 | [W7-X 双极电场](https://yihui-l.github.io/SFINCS-websites/Ambipolar/) | 在相同磁面上比较常规求根与端点试验，复核电场与粒子、能量通量是否来自同一状态。 |
 
 算例提供输入文件、平衡下载地址、验证脚本与结果表。算例采用小规模测试网格。定量预测需要在同一根支上[逐级增加角度与速度空间分辨率](https://yihui-l.github.io/SFINCS-websites/Source-Code/ambipolar.html#convergence)，同时检查各目标物理量的变化。

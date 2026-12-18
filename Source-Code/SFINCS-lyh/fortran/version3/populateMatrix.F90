@@ -426,7 +426,8 @@
              else
                 ! Assume DHat has the same sign everywhere. (Should be true even for VMEC coordinates.)
                 ! Assume BHat_sub_zeta has the same sign everywhere. (True for Boozer but in principle could be violated for VMEC coordinates?)
-                if (factor*DHat(1,1)*BHat_sub_zeta(1,1) > 0) then
+                ! The continuous adjoint advects in the opposite direction.
+                if (adjointFactor*factor*DHat(1,1)*BHat_sub_zeta(1,1) > 0) then
                    ddthetaToUse = ddtheta_ExB_plus
                 else
                    ddthetaToUse = ddtheta_ExB_minus
@@ -491,7 +492,8 @@
              else
                 ! Assume DHat has the same sign everywhere. (Should be true even for VMEC coordinates.)
                 ! Assume BHat_sub_theta has the same sign everywhere. (True for Boozer but could be violated for VMEC coordinates?)
-                if (factor*DHat(1,1)*BHat_sub_theta(1,1) > 0) then
+                ! The continuous adjoint advects in the opposite direction.
+                if (adjointFactor*factor*DHat(1,1)*BHat_sub_theta(1,1) > 0) then
                    ddzetaToUse = ddzeta_ExB_plus
                 else
                    ddzetaToUse = ddzeta_ExB_minus
@@ -1094,8 +1096,10 @@
         ! Add the adjoint operator term associated with E_r and
         ! full trajectories
         ! *********************************************************
-       if (RHSMode>3 .and. (discreteAdjointOption .eqv. .false.) .and. (includeXDotTerm .eqv. .true.) .and. &
-          (useDKESExBDrift .eqv. .false.) .and. (includeElectricFieldTermInXiDot .eqv. .true.) .and. (whichMatrix>3)) then
+       ! Ambipolar Newton iterations use RHSMode=1 even for an adjoint solve.
+       ! The matrix identity determines whether the field term is required.
+       if ((whichMatrix==4 .or. whichMatrix==5) .and. .not.discreteAdjointOption .and. &
+           includeXDotTerm .and. .not.useDKESExBDrift .and. includeElectricFieldTermInXiDot) then
           do itheta=ithetaMin,ithetaMax
              do izeta=izetaMin,izetaMax
                 factor = (alpha*delta/2)*(BHat_sub_theta(itheta,izeta)*dBHatdzeta(itheta,izeta) - BHat_sub_zeta(itheta,izeta) &

@@ -247,7 +247,7 @@
     "name": "Nxi_for_x_option",
     "type": "整数",
     "shape": "标量",
-    "description": "选择不同速率节点保留的俯仰角模数，0 使用统一截断。",
+    "description": "选择各速率点的 Legendre 模数。0 统一截断，1 和 2 分别线性和二次增加，3 允许超过 Nxi。",
     "source": "writeHDF5Output.F90",
     "line": 217
   },

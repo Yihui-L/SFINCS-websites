@@ -1085,13 +1085,15 @@
     allocate(Nxi_for_x(Nx))
 
     if (masterProc) print *,"Nxi_for_x_option:",Nxi_for_x_option
+    ! Form the ramps in the precision of x. Default-real 0.1 and 0.9
+    ! can put an integer threshold just below its value before int().
     select case (Nxi_for_x_option)
     case (0)
        Nxi_for_x = Nxi
     case (1)
        do j=1,Nx
           ! Linear ramp from 0.1*Nxi to Nxi as x increases from 0 to 2:
-          temp = Nxi*(0.1 + 0.9*x(j)/2)
+          temp = Nxi * (one + 9*(x(j)/two)) / 10
           ! Always keep at least 4 Legendre modes, for the sake of diagnostics.
           ! Always keep at least NL Legendre modes, to simplify the collision operator loops.
           ! Above the threshold value of x, keep exactly Nxi Legendre modes.
@@ -1100,7 +1102,7 @@
     case (2)
        do j=1,Nx
           ! Quadratic ramp from 0.1*Nxi to Nxi as x increases from 0 to 2:
-          temp = Nxi*(0.1 + 0.9*( (x(j)/2)**2) )
+          temp = Nxi * (one + 9*(x(j)/two)**2) / 10
           ! Always keep at least 4 Legendre modes, for the sake of diagnostics.
           ! Always keep at least NL Legendre modes, to simplify the collision operator loops.
           ! Above the threshold value of x, keep exactly Nxi Legendre modes.
@@ -1109,7 +1111,7 @@
     case (3)
        do j=1,Nx
           ! Linear ramp from 0.1*Nxi to Nxi as x increases from 0 to 2:
-          temp = Nxi*(0.1 + 0.9*x(j)/2)
+          temp = Nxi * (one + 9*(x(j)/two)) / 10
           ! Always keep at least 3 Legendre modes, for the sake of diagnostics.
           ! Always keep at least NL Legendre modes, to simplify the collision operator loops.
           ! Unlike option 1, here we will keep MORE than Nxi points when x>2.

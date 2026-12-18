@@ -66,7 +66,7 @@ ambipolarSolve 搜索使各动理学物种电荷加权径向粒子通量之和�
 NEr_ambipolarSolve 双极求根的电场试算次数上限。
 Er_search_tolerance_dx SFINCS-lyh 的牛顿类方法用此值检测小步长。达到步长阈值仍须复核电流，Brent 法不用此值。
 Er_search_tolerance_f 归一化径向电流残差的绝对容差。SFINCS-lyh 的 Brent 法只在电流满足此阈值时接受根。
-ambipolarSolveOption 1 用牛顿与二分混合法，2 用 Brent 法，3 用牛顿法。1 和 3 需要伴随导数。
+ambipolarSolveOption 1 用牛顿与二分混合法，2 用 Brent 法，3 用牛顿法。默认 2。1 和 3 需要伴随导数及 Boozer 坐标，要求 magneticDriftScheme=0。
 Er_min 归一化电场初始下端点，Brent 法在未括住根时可向外扩展。
 Er_max 归一化电场初始上端点，Brent 法在未括住根时可向外扩展。
 GHat Boozer 坐标下磁场的归一化环向协变分量。
@@ -147,14 +147,14 @@ thetaDerivativeScheme 极向导数。0 为谱配置，1 和 2 分别为三点与
 zetaDerivativeScheme 环向导数。0 为谱配置，1 和 2 分别为三点与五点中心差分。
 ExBDerivativeSchemeTheta E×B 漂移项的极向导数离散方案。
 ExBDerivativeSchemeZeta E×B 漂移项的环向导数离散方案。
-xDotDerivativeScheme 速率平流项的导数离散方案。
+xDotDerivativeScheme 电场驱动的速率平流项的导数。0 沿用碰撞项的导数矩阵，11 用低阶三对角差分。
 xGridScheme 选择分布函数的速率节点和插值方案。
 whichParallelSolverToFactorPreconditioner 预条件矩阵的并行分解后端。1 优先 MUMPS，2 请求 SuperLU_DIST，受 PETSc 构建选项限制。
 PETSCPreallocationStrategy PETSc 稀疏矩阵的非零元预分配策略。
 xPotentialsGridScheme 选择 Rosenbluth 势的速率离散方案。
 xGrid_k 速率正交多项式权函数 xᵏ exp(−x²) 的指数。多速率网格方案 1、5 要求 k 有限且大于 −1，方案 2、6 取 0。分布函数的指数因子仍为 exp(−x²)。
 magneticDriftDerivativeScheme 切向磁漂移的角向导数离散方案。
-Nxi_for_x_option 选择不同速率节点保留的俯仰角模数，0 使用统一截断。
+Nxi_for_x_option 选择各速率点的 Legendre 模数。0 统一截断，1 和 2 分别线性和二次增加，3 允许超过 Nxi。
 preconditioner_x 预条件矩阵在速率方向的简化方案。
 preconditioner_x_min_L 启用速率方向预条件近似的最低 Legendre 阶数。
 preconditioner_zeta 预条件矩阵在环向角方向的简化方案。

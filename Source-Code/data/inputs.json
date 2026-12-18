@@ -103,7 +103,7 @@
     "name": "ambipolarSolveOption",
     "type": "integer",
     "default": "2",
-    "description": "1 用牛顿与二分混合法，2 用 Brent 法，3 用牛顿法。1 和 3 需要伴随导数。",
+    "description": "1 用牛顿与二分混合法，2 用 Brent 法，3 用牛顿法。默认 2。1 和 3 需要伴随导数及 Boozer 坐标，要求 magneticDriftScheme=0。",
     "source": "readInput.F90",
     "line": 27
   },
@@ -940,7 +940,7 @@
     "name": "xDotDerivativeScheme",
     "type": "integer",
     "default": "0",
-    "description": "速率平流项的导数离散方案。",
+    "description": "电场驱动的速率平流项的导数。0 沿用碰撞项的导数矩阵，11 用低阶三对角差分。",
     "source": "readInput.F90",
     "line": 86
   },
@@ -1003,7 +1003,7 @@
     "name": "Nxi_for_x_option",
     "type": "integer",
     "default": "1",
-    "description": "选择不同速率节点保留的俯仰角模数，0 使用统一截断。",
+    "description": "选择各速率点的 Legendre 模数。0 统一截断，1 和 2 分别线性和二次增加，3 允许超过 Nxi。",
     "source": "readInput.F90",
     "line": 88
   },
